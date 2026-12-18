@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Довідник Стіни</title>
+<meta name="claude:search" content="Довідник настільної рольової гри про Стіну в стилі 5e.tools: темна тема, меню з розділами, плитки на головній, каталоги з фільтрами-кнопками й карткою праворуч (бестіарій, аномалії, термінали, класи, раси, фрагменти), документи з бічним змістом і гортанням розділів, підказки при наведенні, кидки кубиків по кліку, карта поверхів, генератори й конструктор пригод для майстра.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="ph">
+  <div class="in">
+    <h1><a href="#home" id="ptitle">Довідник Стіни</a><span class="dot">.</span></h1>
+    <p id="psub">Правила, світ і бестіарій настільної гри про Стіну.</p>
+  </div>
+</header>
+<nav class="nb" id="nav" aria-label="Головне меню">
+  <div class="in">
+    <a class="ni" href="#home" data-m="home">Головна</a>
+    <div class="dd" data-m="rul">
+      <button class="ni" type="button" aria-expanded="false">Правила<i class="car"></i></button>
+      <div class="ddm">
+        <a href="#rules">Правила гри</a>
+        <a href="#world">Світобудова і Система</a>
+        <hr>
+        <a href="#books">Усі документи</a>
+        <a href="#help">Як користуватися довідником</a>
+      </div>
+    </div>
+    <div class="dd" data-m="pl">
+      <button class="ni" type="button" aria-expanded="false">Гравцю<i class="car"></i></button>
+      <div class="ddm">
+        <a href="#class-list">Класи</a>
+        <a href="#race-list">Раси</a>
+        <a href="#fragment-list">Фрагменти й модифікації</a>
+        <hr>
+        <a href="#classes">Документ «Класи»</a>
+        <a href="#floors">Поверхи Стіни</a>
+      </div>
+    </div>
+    <div class="dd" data-m="dm">
+      <button class="ni" type="button" aria-expanded="false">Майстру<i class="car"></i></button>
+      <div class="ddm">
+        <a href="#bestiary">Бестіарій</a>
+        <a href="#anomaly-list">Аномалії</a>
+        <a href="#terminal-list">Термінали</a>
+        <a href="#floors">Поверхи Стіни</a>
+        <hr>
+        <a href="#guide" class="gmo">Довідник майстра</a>
+        <a href="#tools" class="gmo">Майстерня</a>
+        <a href="#adventures" class="gmo">Пригоди</a>
+        <span class="gmh">Ще три пункти з'являться, коли ввімкнете «Режим майстра» в «Налаштуваннях».</span>
+      </div>
+    </div>
+    <div class="dd" data-m="docs">
+      <button class="ni" type="button" aria-expanded="false">Документи<i class="car"></i></button>
+      <div class="ddm" id="docmenu"></div>
+    </div>
+    <div class="dd">
+      <button class="ni" type="button" aria-expanded="false">Налаштування<i class="car"></i></button>
+      <div class="ddm set">
+        <label><input type="checkbox" id="spo"> Показувати спойлери книг 20–24</label>
+        <label><input type="checkbox" id="gm"> Режим майстра</label>
+      </div>
+    </div>
+    <a class="ni" href="#help" data-m="help">Довідка</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Шукати всюди…" autocomplete="off" aria-label="Шукати всюди">
+      <span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></span>
+      <div id="qres" class="qres" hidden></div>
+    </div>
+  </div>
+</nav>
+<main id="view"><p class="loading">Завантаження довідника…</p></main>
+<div id="pop" class="pop" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<footer class="foot"><div class="in">Фанатська настільна гра за серією «Покоривший СТЕНУ». <span id="built"></span></div></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
