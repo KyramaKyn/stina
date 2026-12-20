@@ -54,7 +54,7 @@ const GMWHAT = HASGUIDE ? 'Довідник майстра, Майстерня �
 const KIND = { monster: 'Монстр', creature: 'Істота', anomaly: 'Аномалія', terminal: 'Термінал', class: 'Клас', fragment: 'Фрагмент', race: 'Раса' };
 const KCAT = { monster: 'bestiary', creature: 'bestiary', anomaly: 'anomaly-list', terminal: 'terminal-list', class: 'class-list', fragment: 'fragment-list', race: 'race-list' };
 const ROMAN = { I: 'механічні', II: 'стихійні', III: 'хімічні й біологічні', IV: 'просторові', V: 'ментальні', VI: 'душевні', VII: 'системні' };
-const MENU = { rules: 'rul', world: 'rul', classes: 'pl', best03: 'dm', best410: 'dm', wallbest: 'dm', terminals: 'dm', anomalies: 'dm', guide: 'dm' };
+const MENU = { rules: 'rul', world: 'rul', classes: 'pl', classes2: 'pl', races: 'pl', resonance: 'pl', best03: 'dm', best410: 'dm', best2: 'dm', bestdeep: 'dm', wallbest: 'dm', terminals: 'dm', terminals2: 'dm', anomalies: 'dm', anomalies2: 'dm', guide: 'dm' };
 const byNum = (doc, num) => DOC.get(doc)?.secs.find(s => s.num === num);
 const fmtF = f => !f ? '—' : (f[0] === 0 && f[1] >= 99) ? 'будь-де' : f[1] >= 99 ? `${f[0]}+` : f[0] === f[1] ? String(f[0]) : `${f[0]}–${f[1]}`;
 const overlap = (f, a, b) => !!f && f[0] <= b && f[1] >= a;
@@ -368,6 +368,7 @@ const ICON = {
   eye: '<path d="M4 24s8-12 20-12 20 12 20 12-8 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="5"/>',
   dice: '<rect x="5" y="15" width="21" height="21" rx="3"/><path d="M11 21v.5M20 30v.5M15.5 25.5v.5"/><path d="M29 10l13 4-4 15-13-4z"/><path d="M34 17v.5"/>',
   map: '<path d="M5 10l13-4 12 4 13-4v32l-13 4-12-4-13 4z"/><path d="M18 6v32M30 10v32"/>',
+  embed: '<rect x="6" y="6" width="36" height="26" rx="2"/><path d="M24 11v16M16 19h16"/><path d="M17 42h14M24 32v10"/>',
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`;
 const tile = (href, label, k, cls = '') => `<a class="tile ${cls}" href="${href}">${ico(k)}<span>${label}</span></a>`;
@@ -428,7 +429,7 @@ function home() {
   const docs = W.docs.filter(d => !d.gm || S.gm).map(d => `<li>${srcH(d.id)}<a href="#${d.id}">${esc(d.short)}</a><small>${esc(d.desc)}</small></li>`).join('');
   page(`<div class="home">
     <div class="hrow">
-      <section class="hg pl"><h2>Гравцям</h2><div class="tiles">${tile('#class-list', 'Класи', 'classes')}${tile('#race-list', 'Раси', 'races')}${tile('#fragment-list', 'Фрагменти й моди', 'frag')}${tile('#floors', 'Поверхи Стіни', 'floors')}</div></section>
+      <section class="hg pl"><h2>Гравцям</h2><div class="tiles">${tile('#class-list', 'Класи', 'classes')}${tile('#race-list', 'Раси', 'races')}${tile('#fragment-list', 'Фрагменти й моди', 'frag')}${tile('#embed', 'Вбудова', 'embed')}</div></section>
       <section class="hg ru"><h2>Правила</h2><div class="tiles">${tile('#rules', 'Правила гри', 'd20')}${tile('#world', 'Світ і Система', 'tower')}${tile('#books', 'Документи', 'books')}${tile('#help', 'Довідка', 'help')}</div></section>
     </div>
     <section class="hg dm"><h2>Майстру</h2><div class="tiles">${tile('#bestiary', 'Бестіарій', 'beast')}${tile('#anomaly-list', 'Аномалії', 'vortex')}${tile('#terminal-list', 'Термінали', 'term')}${HASGUIDE ? tile('#guide', 'Довідник майстра', 'eye', 'gmo') : ''}${tile('#tools', 'Майстерня', 'dice', 'gmo')}${tile('#adventures', 'Пригоди', 'map', 'gmo')}</div>
@@ -538,7 +539,9 @@ const fhref = k => `#floor-${k === '11–20' ? 11 : k === '21+' ? 21 : k}`;
 const tkeys = t => t ? Array.from({ length: t[1] - t[0] + 1 }, (_, i) => String(t[0] + i)) : [];
 const ctype = e => { const t = e.type || (e.extra && ENT.get(e.extra)?.type) || ''; return /Спойлер/.test(t) ? '' : t; };
 const of = kinds => W.ents.filter(e => kinds.includes(e.kind) && !e.same);
-const RORD = ['звичайний', 'незвичайний', 'рідкісний', 'епічний чи легендарний', 'особливий'];
+const RORD = ['звичайний', 'незвичайний', 'рідкісний', 'епічний', 'епічний чи легендарний', 'легендарний', 'міфічний', 'особливий'];
+const docsOf = kinds => W.docs.filter(d => W.ents.some(e => kinds.includes(e.kind) && e.doc === d.id && !e.same)).map(d => d.id);
+const srcF = kinds => ({ k: 'src', h: 'Джерело', vals: () => docsOf(kinds), fmt: v => DOC.get(v).abbr, tip: v => DOC.get(v).short, get: e => [e.doc] });
 const fcat = e => (e.cat || '').split(/,\s*/).map(x => x.replace(/\s*\(.*$/, '').trim()).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1));
 const tcomp = e => { const c = e.comp || ''; return /^чист/.test(c) ? 'чистий' : /^змішан/.test(c) ? 'змішаний' : /^три/.test(c) ? 'три основи' : c ? 'особливий' : ''; };
 const tstate = e => /заражен/.test(e.state || '') ? 'заражений' : /справн/.test(e.state || '') ? 'справний' : 'невідомо';
@@ -556,7 +559,7 @@ const LISTS = {
     sub: 'Шукайте й фільтруйте зліва, клацніть назву, щоб побачити картку праворуч. <span class="kbd">J</span> <span class="kbd">K</span> гортають список.',
     cols: [cName, ['Тип', e => e.cat || ctype(e), e => esc(e.cat || ctype(e) || '—')], cTier, cFloor, cSrc],
     filters: [
-      { k: 'src', h: 'Джерело', vals: () => ['best03', 'best410', 'wallbest'], fmt: v => DOC.get(v).abbr, tip: v => DOC.get(v).short, get: e => [e.doc] },
+      srcF(['monster', 'creature']),
       fTier, fFloor,
       { k: 'type', h: 'Тип істоти', vals: () => uniq(of(['monster', 'creature']).map(ctype)), get: e => [ctype(e)].filter(Boolean) },
       { k: 'card', h: 'Картка', vals: () => ['повна', 'коротка'], get: e => [e.kind === 'monster' ? 'повна' : 'коротка'] },
@@ -568,6 +571,7 @@ const LISTS = {
     cols: [cName, ['Клас', e => Object.keys(ROMAN).indexOf(e.cls), e => `${esc(e.cls)} <small>${esc(ROMAN[e.cls] || '')}</small>`], cTier, cFloor, ['Звідки', e => /кн\./.test(e.src || '') ? 0 : 1, e => /кн\./.test(e.src || '') ? `<span class="kn">${esc((e.src.match(/кн\.\s*[\d, ]+\d/) || ['кн.'])[0])}</span>` : '<span class="tg">гра</span>', 'c']],
     filters: [
       { k: 'cls', h: 'Клас', vals: () => Object.keys(ROMAN), fmt: v => `${v}. ${ROMAN[v]}`, get: e => [e.cls] },
+      srcF(['anomaly']),
       fTier, fFloor,
       { k: 'origin', h: 'Походження', vals: () => uniq(of(['anomaly']).map(e => e.origin)), get: e => [e.origin].filter(Boolean) },
       { k: 'from', h: 'Звідки', vals: () => ['з книг', 'нова для гри'], get: e => [/кн\./.test(e.src || '') ? 'з книг' : 'нова для гри'] },
@@ -579,6 +583,8 @@ const LISTS = {
     cols: [cName, ['Склад', e => e.comp || '', e => esc(e.comp || '—')], ['Стан', e => tstate(e), e => esc(tstate(e))], ['Небезпека', e => tdanger(e), e => esc(tdanger(e) || '—')], ['Пов.', e => e.floors ? e.floors[0] : 999, e => esc(fl(e)), 'c']],
     filters: [
       { k: 'comp', h: 'Склад', vals: () => ['чистий', 'змішаний', 'три основи', 'особливий'], get: e => [tcomp(e)] },
+      { k: 'fam', h: 'Родина основ', vals: () => FAMS, get: e => famsOf(e.bases || []) },
+      srcF(['terminal']),
       { k: 'state', h: 'Стан', vals: () => ['справний', 'заражений', 'невідомо'], get: e => [tstate(e)] },
       { k: 'danger', h: 'Небезпека', vals: () => uniq(of(['terminal']).map(tdanger)), get: e => [tdanger(e)] },
       fFloor,
@@ -586,7 +592,7 @@ const LISTS = {
   },
   'class-list': {
     title: 'Класи', menu: 'pl', kinds: ['class'], grid: 'minmax(0,2fr) 3em 4em minmax(0,1.4fr) minmax(0,2fr)', sort: null,
-    sub: 'Десять стартових класів і двадцять класів II тиру. Напрям класу показує, які фрагменти «свої», а які «чужі».',
+    sub: `${W.ents.filter(e => e.kind === 'class' && e.tierN === 1).length} стартових класів і ${W.ents.filter(e => e.kind === 'class' && e.tierN === 2).length} класів II тиру. Напрям показує, які фрагменти «свої», а які «чужі»; резонанс — що свій фрагмент дає саме цьому класу. Порахувати вбудову — сторінка <a href="#embed">Вбудова</a>.`,
     cols: [cName, ['Тир', e => e.tierN, e => e.tierN === 1 ? 'I' : 'II', 'c'], ['Кістка', e => e.die || '', e => esc(e.die || (classBase(e)?.die) || '—'), 'c'], ['Ключ', e => e.key || '', e => esc(plain(e.key || '—'))], ['Напрям чи основа', e => e.dir || e.base || '', e => esc(e.tierN === 1 ? e.dir || '' : `II тир для: ${e.base}`)]],
     filters: [
       { k: 'tierN', h: 'Тир', vals: () => ['I', 'II'], get: e => [e.tierN === 1 ? 'I' : 'II'] },
@@ -596,7 +602,7 @@ const LISTS = {
   },
   'race-list': {
     title: 'Раси', menu: 'pl', kinds: ['race'], grid: 'minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,1.4fr) 5.5em', sort: null,
-    sub: 'Раси, які відкриває еволюція на терміналі-корректорі. Повні правила — Правила, розділ 8.',
+    sub: 'Раси, які відкриває еволюція на терміналі-корректорі: з книг (Правила 8) і нові (документ «Раси»). Спорідненість, відторгнення й відгук на фрагменти — у картці кожної раси.',
     cols: [cName, ['Геном', e => e.genome, e => esc(e.genome || '—')], ['Характеристики', e => e.stats, e => esc(e.stats || '—')], ['Людяність', e => parseInt(e.base, 10) || 0, e => esc(e.base || '—'), 'c']],
     filters: [],
   },
@@ -605,7 +611,8 @@ const LISTS = {
     sub: 'Фрагменти з бестіаріїв і модифікації, які вони дають: тілесні <span class="ct ct-t">Т</span> і класові <span class="ct ct-k">К</span>. Клацніть, щоб побачити, хто їх дає.',
     cols: [cName, ['Категорія', e => e.cat || '', e => esc(e.cat || '—')], ['Рідкість', e => RORD.indexOf(e.rarity), e => esc(e.rarity || '—')], ['Мод', e => (e.mtypes || []).join(), e => (e.mtypes || []).map(m => m === 'тілесна' ? '<span class="ct ct-t" title="Тілесна">Т</span>' : '<span class="ct ct-k" title="Класова">К</span>').join(' '), 'c'], cSrc],
     filters: [
-      { k: 'src', h: 'Джерело', vals: () => ['best03', 'best410'], fmt: v => DOC.get(v).abbr, tip: v => DOC.get(v).short, get: e => [e.doc] },
+      srcF(['fragment']),
+      { k: 'fam', h: 'Родина терміналу', vals: () => [...FAMS, 'будь-яка'], get: e => e.vars ? [...new Set(e.vars.flatMap(v => v.g))] : ['будь-яка'] },
       { k: 'rar', h: 'Рідкість', vals: () => RORD, get: e => [e.rarity].filter(Boolean) },
       { k: 'mt', h: 'Модифікація', vals: () => ['тілесна', 'класова'], get: e => e.mtypes || [] },
       { k: 'cat', h: 'Категорія', vals: () => uniq(of(['fragment']).flatMap(fcat)), get: fcat },
@@ -721,7 +728,17 @@ function related(e) {
   if (e.kind === 'fragment') {
     if (e.from) L('Хто дає', e.from.map(id => ENT.get(id)).filter(Boolean).map(li));
     const cs = fcat(e);
+    const ts = of(['terminal']).filter(visible).map(t => { const k = ['ідеальн', 'покращен'].find(k => listHit(t.compat?.[k] || [], e.cat || '')); return k ? [t, k] : null; }).filter(Boolean).sort((a, b) => a[1].localeCompare(b[1], 'uk'));
+    if (ts.length) L('Термінали, де ця категорія ідеальна чи покращена', ts.slice(0, 16).map(([t, k]) => { const fm = famsOf(t.bases || []); const vs = e.vars ? e.vars.filter(v => v.g.some(g => fm.includes(g))).map(v => plain(v.h).replace(/^[ТК]\s*/, '').split(':')[0]) : []; return `<li>${refA(t.id, esc(t.name))} <small>${k === 'ідеальн' ? 'ідеальна' : 'покращена'}${fm.length ? ' · ' + fm.join(', ') : ''}${vs.length ? ' → ' + esc(vs.join(' / ')) : ''}</small></li>`; }));
+    out.push(`<p><a class="btn sm" href="#embed:${e.id}">Порахувати вбудову</a></p>`);
     if (cs.length) L('Інші фрагменти цієї категорії', of(['fragment']).filter(x => x !== e && fcat(x).some(c => cs.includes(c))).slice(0, 14).map(x => `<li>${refA(x.id, esc(x.name))} <small>${esc(x.rarity || '')}</small></li>`));
+  }
+  if (e.kind === 'terminal') {
+    const fm = famsOf(e.bases || []);
+    if (fm.length) out.push(`<h3 class="rh">Родини основ</h3><p>${fm.map(esc).join(', ')} — термінал пропонує варіанти фрагментів цих родин (${refA('resonance-1', 'Резонанс 1')}).</p>`);
+    const ideal = e.compat?.['ідеальн'] || [];
+    if (ideal.length) L('Фрагменти з ідеальною сумісністю', of(['fragment']).filter(f => visible(f) && listHit(ideal, f.cat || '')).slice(0, 16).map(f => `<li>${refA(f.id, esc(f.name))} <small>${esc(f.rarity || '')}</small></li>`));
+    out.push(`<p><a class="btn sm" href="#embed:${e.id}">Порахувати вбудову на ньому</a></p>`);
   }
   if (e.kind === 'anomaly') L(`Інші аномалії класу ${esc(e.cls)} (${esc(ROMAN[e.cls] || '')})`, of(['anomaly']).filter(x => x !== e && x.cls === e.cls && visible(x)).map(li));
   if (e.kind === 'class') {
@@ -984,6 +1001,180 @@ function gmOnly(title) {
   page(`<div class="wrap nar"><div class="note"><p><b>${esc(title)}</b> — інструмент для майстра.</p><p>Щоб відкрити, ввімкніть «Режим майстра» в меню «Налаштування».</p></div></div>`, title, 'Лише для майстра.', 'dm', 'gm:' + title);
 }
 
+// ---------- вбудова (калькулятор) ----------
+const RARB = { 'звичайний': [85, '1d4'], 'незвичайний': [75, '1d6'], 'рідкісний': [60, '1d10'], 'епічний': [45, '2d8'], 'легендарний': [30, '3d8'], 'міфічний': [15, '4d10'] };
+const RARS = Object.keys(RARB);
+const RARX = { 'епічний': [3, 5], 'легендарний': [5, 10], 'міфічний': [10, 15] };
+const DANG = { 'безпечний': [0, 5], 'звичайний': [2, 10], 'небезпечний': [10, 20], 'заборонений': [50, 30] };
+const CMPL = [['ідеальн', 'ідеальна', 20], ['покращен', 'покращена', 10], ['задовільн', 'задовільна', 0], ['мінімальн', 'мінімальна', -20], ['несумісн', 'несумісна', null]];
+const FAMS = ['Плоть', 'Механізм', 'Дух', 'Сила', 'Тінь'];
+const ELEM = [['вог', 'вогонь'], ['полум', 'вогонь'], ['холод', 'холод'], ['крижан', 'холод'], ['вод', 'вода'], ['віт', 'вітер'], ['землі', 'земля'], ['земля', 'земля'], ['блиск', 'блискавка']];
+const STOPW = new Set(['породження', 'істоти', 'своєї', 'стихії', 'для', 'ще', 'чи', 'та']);
+const ctoks = s => String(s || '').toLowerCase().replace(/[«»"'’()]/g, ' ').split(/[\s,;/]+/).filter(w => w.length > 1 && !STOPW.has(w)).map(w => { const el = ELEM.find(([p]) => w.startsWith(p)); return el ? el[1] : w.slice(0, 4); });
+const splitL = s => String(s || '').split(/[,;]\s*|\s+й\s+|\s+і\s+/).map(x => x.trim()).filter(x => x && x !== '—');
+const catHit = (item, cat) => { const a = ctoks(item), b = new Set(ctoks(cat)); return a.length > 0 && a.every(t => b.has(t)); };
+const listHit = (list, cat) => (Array.isArray(list) ? list : splitL(list)).find(it => catHit(it, cat)) || '';
+const baseOf = k => W.rez?.bases.find(b => b.key.startsWith(k) || k.startsWith(b.key));
+const famsOf = keys => [...new Set(keys.map(k => baseOf(k)?.fam).filter(Boolean))];
+const rarN = r => /міфічн/.test(r) ? 'міфічний' : /легендарн/.test(r) ? 'легендарний' : /епічн/.test(r) ? 'епічний' : /незвичайн/.test(r) ? 'незвичайний' : /рідкісн|особлив/.test(r) ? 'рідкісний' : 'звичайний';
+const tAge = num => !num ? '' : num.length <= 4 ? 'древній' : num.length >= 6 ? 'новий' : '';
+const EMB0 = { f: '', t: '', c: '', r: '', cb: '', rb: '', cpo: '', rar: '', cat: 0, mods: 0, b1: 'біо', b2: '', dg: 'звичайний', age: '' };
+function embState() { return (S.emb = Object.assign({}, EMB0, S.emb || {})); }
+function clsLists(c) {
+  if (!c) return { own: [], foreign: [], res: [] };
+  const b = classBase(c);
+  const own = [...splitL(b ? b.own : c.own), ...splitL(c.ownX)];
+  const foreign = [...splitL(b ? b.foreign : c.foreign), ...splitL(c.foreignX)];
+  const res = [b && b.res ? [b.name, b.res] : null, c.res ? [c.name, c.res] : null].filter(Boolean);
+  return { own, foreign, res };
+}
+function embCalc() {
+  const st = embState();
+  const fr = ENT.get(st.f), te = st.t && st.t !== 'own' ? ENT.get(st.t) : null, cl = ENT.get(st.c), ra = ENT.get(st.r);
+  const cat = fr ? fr.cat || '' : '';
+  const rar = st.rar || (fr ? rarN(fr.rarity || '') : 'звичайний');
+  const keys = te ? te.bases || [] : [st.b1, st.b2].filter(Boolean);
+  const fams = famsOf(keys);
+  const danger = te ? (tdanger(te) || 'звичайний') : st.dg;
+  const age = te ? tAge(te.num) : st.age;
+  const paradox = keys.some(k => /парадокс/.test(k));
+  // сумісність
+  let cmp = 'задовільн', cmpWhy = 'категорії немає в картці — задовільна';
+  if (te && te.compat && cat) for (const [k] of CMPL) { const hit = listHit(te.compat[k] || [], cat); if (hit) { cmp = k; cmpWhy = `«${hit}» у картці терміналу`; break; } }
+  if (!te) cmpWhy = 'власний термінал — оберіть вручну';
+  if (st.cpo) { cmp = st.cpo; cmpWhy = 'вибрано вручну'; }
+  const cmpRow = CMPL.find(x => x[0] === cmp);
+  // клас і раса
+  const CL = clsLists(cl);
+  let cdir = '', cwhy = '';
+  if (cl && cat) { const o = listHit(CL.own, cat), f = listHit(CL.foreign, cat); if (o) { cdir = 'own'; cwhy = `«${o}» — свої`; } else if (f) { cdir = 'foreign'; cwhy = `«${f}» — чужі`; } else cwhy = 'ні свої, ні чужі'; }
+  if (st.cb) { cdir = st.cb === 'none' ? '' : st.cb; cwhy = 'вибрано вручну'; }
+  let rdir = '', rwhy = '';
+  if (ra && cat) { const a = listHit(ra.aff, cat), j = listHit(ra.rej, cat); if (a) { rdir = 'aff'; rwhy = `«${a}» — спорідненість`; } else if (j) { rdir = 'rej'; rwhy = `«${j}» — відторгнення`; } else rwhy = 'нейтрально'; }
+  if (st.rb) { rdir = st.rb === 'none' ? '' : st.rb; rwhy = 'вибрано вручну'; }
+  // числа
+  const parts = [[`Рідкість: ${rar}`, RARB[rar][0]]];
+  if (cmpRow[2] != null) parts.push([`Сумісність: ${cmpRow[1]}`, cmpRow[2]]);
+  if (cdir === 'own') parts.push(['Клас: свої', 10]); else if (cdir === 'foreign') parts.push(['Клас: чужі', -10]);
+  if (rdir === 'aff') parts.push(['Раса: спорідненість', 10]); else if (rdir === 'rej') parts.push(['Раса: відторгнення', -10]);
+  if (+st.cat) parts.push(['Каталізатор', +st.cat]);
+  if (+st.mods) parts.push([`Моди цієї категорії вже є: ${st.mods}`, Math.min(15, 5 * st.mods)]);
+  if (age === 'новий') parts.push(['Новий термінал (6 цифр)', 5]);
+  let sh = parts.reduce((a, p) => a + p[1], 0);
+  const raw = sh;
+  const dg = DANG[danger] || DANG['звичайний'], rx = RARX[rar] || [0, 0];
+  let L = paradox ? 0 : dg[0] + rx[0];
+  let C = dg[1] + rx[1] + (cdir === 'foreign' ? 5 : 0) + (rdir === 'rej' ? 5 : 0) + (age === 'древній' ? 5 : 0);
+  const notes = [];
+  if (sh > 95) { sh = 95; notes.push(`Ш ${raw}% обрізано до 95%.`); }
+  if (sh + C + L > 100) { notes.push(`Ш + С + Л = ${sh + C + L} > 100, тож Ш зменшено до ${Math.max(0, 100 - C - L)}%.`); sh = Math.max(0, 100 - C - L); }
+  sh = Math.max(0, sh);
+  const ideal = Math.floor(sh / 10), failTo = 100 - C - L;
+  const loss = RARB[rar][1] + (rdir === 'aff' ? ' − 2' : '');
+  return { st, fr, te, cl, ra, cat, rar, keys, fams, danger, age, paradox, cmp, cmpRow, cmpWhy, cdir, cwhy, rdir, rwhy, CL, parts, sh, C, L, ideal, failTo, loss, notes };
+}
+const pad2 = n => n >= 100 ? '00' : String(n).padStart(2, '0');
+const rng = (a, b) => a > b ? '—' : a === b ? pad2(a) : `${pad2(a)}–${pad2(b)}`;
+function embOut(x) {
+  if (!x.fr) return '<div class="empty">Оберіть фрагмент, щоб порахувати шанс.</div>';
+  if (x.cmpRow[2] == null) return `<div class="em-bad"><b>Термінал відмовляє.</b> Категорія «${esc(x.cat)}» для нього несумісна (${esc(x.cmpWhy)}). Шукайте інший термінал або змініть сумісність вручну.</div>`;
+  const out = [];
+  out.push(`<div class="em-big"><div><b>${x.sh}%</b><span>Ш — шанс успіху</span></div><div><b>${x.C}%</b><span>С — спотворення</span></div><div><b>${x.L}%</b><span>Л — летальний збій</span></div><div><b><span class="dice" data-d="${esc(x.loss.replace(' − ', '-'))}" title="Кинути">${esc(x.loss)}</span></b><span>втрата людяності</span></div></div>`);
+  out.push(`<table class="em-d"><tr><th>d100</th><th>Результат</th></tr>
+    <tr class="o-i"><td>${rng(1, x.ideal)}</td><td>Ідеальна вбудова: мод працює, людяність не знімається</td></tr>
+    <tr class="o-s"><td>${rng(x.ideal + 1, x.sh)}</td><td>Успіх: мод працює, знімається людяність</td></tr>
+    <tr class="o-f"><td>${rng(x.sh + 1, x.failTo)}</td><td>Невдача: фрагмент згорів, тіло не змінилося</td></tr>
+    <tr class="o-c"><td>${rng(x.failTo + 1, 100 - x.L)}</td><td>Спотворення: мод з викривленням (Правила 6.4), повна втрата людяності</td></tr>
+    <tr class="o-l"><td>${rng(101 - x.L, 100)}</td><td>Летальний збій (Правила 6.5)</td></tr></table>
+    <p><button class="btn pri" type="button" id="emroll">Кинути d100</button> <span id="emres" class="em-res"></span></p>`);
+  out.push(`<h3 class="rh">Звідки числа</h3><ul class="em-w">${x.parts.map(p => `<li><span>${esc(p[0])}</span><b>${p[1] > 0 && p !== x.parts[0] ? '+' : ''}${p[1]}%</b></li>`).join('')}
+    <li class="sm"><span>Небезпека «${esc(x.danger)}»${x.paradox ? ', парадоксальний: Л = 0' : ''}${RARX[x.rar] ? `, рідкість «${x.rar}»` : ''}${x.cdir === 'foreign' ? ', чужий клас' : ''}${x.rdir === 'rej' ? ', відторгнення' : ''}${x.age === 'древній' ? ', древній термінал' : ''}</span><b>С ${x.C} · Л ${x.L}</b></li></ul>
+    ${x.notes.map(n => `<p class="sub">${esc(n)}</p>`).join('')}
+    <p class="sub">Сумісність: ${esc(x.cmpWhy)}.${x.cl ? ` Клас: ${esc(x.cwhy)}.` : ''}${x.ra ? ` Раса: ${esc(x.rwhy)}.` : ''}</p>`);
+  // що пропонує термінал
+  const vh = [];
+  if (x.fr.vars) {
+    const on = x.fr.vars.filter(v => v.g.some(g => x.fams.includes(g)));
+    const off = x.fr.vars.filter(v => !on.includes(v));
+    if (on.length) vh.push(...on.map(v => `<p class="fv on"><span class="fvf">${v.g.map(esc).join(' · ')}</span> ${v.h}</p>`));
+    else vh.push('<p class="sub">У фрагмента немає варіанта родин цього терміналу: майстер бере будь-який варіант і накладає почерк основи (Резонанс 1).</p>');
+    if (x.age === 'древній') vh.push('<p class="sub">Древній термінал пропонує ще один варіант будь-якої родини.</p>');
+    if (x.age === 'новий') vh.push('<p class="sub">Новий термінал пропонує не більше двох варіантів.</p>');
+    if (off.length) vh.push(`<details class="em-off"><summary>Варіанти інших родин (${off.length})</summary>${off.map(v => `<p class="fv"><span class="fvf">${v.g.map(esc).join(' · ')}</span> ${v.h}</p>`).join('')}</details>`);
+  } else {
+    vh.push('<p class="sub">Фрагмент без позначок родин: будь-який термінал пропонує всі його модифікації (Резонанс 1).</p>');
+    vh.push(x.fr.html.replace(/^<div class="fr">/, '<div class="fr em-fr">'));
+  }
+  out.push(`<h3 class="rh">Що пропонує термінал${x.fams.length ? `: ${x.fams.map(esc).join(', ')}` : ''}</h3>${vh.join('')}`);
+  const bs = x.keys.map(baseOf).filter(Boolean);
+  if (bs.length) out.push(`<h3 class="rh">Почерк основи</h3>${bs.map(b => `<p class="em-b"><b>${esc(b.name)}</b> <small>${esc(b.fam)}</small><br><span class="ok">+</span> ${b.bonus}<br><span class="no">−</span> ${b.price}</p>`).join('')}`);
+  if (x.cdir === 'own' && x.CL.res.length) out.push(`<h3 class="rh">Резонанс класу</h3>${x.CL.res.map(r => `<p class="rz"><b>${esc(r[0])}.</b> ${r[1]}</p>`).join('')}`);
+  if (x.rdir === 'aff' && x.ra.res) out.push(`<h3 class="rh">Відгук раси</h3><p class="rz"><b>${esc(x.ra.name)}.</b> ${x.ra.res}</p>`);
+  return out.join('');
+}
+function embSel(id, label, opts, val, extra = '') {
+  return `<label class="em-f"><span>${label}</span><select data-k="${id}"${extra}>${opts}</select></label>`;
+}
+const opt = (v, t, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
+function embForm() {
+  const st = embState();
+  const byDoc = kind => W.docs.map(d => { const xs = of([kind]).filter(e => e.doc === d.id && visible(e)).sort((a, b) => a.name.localeCompare(b.name, 'uk')); return xs.length ? `<optgroup label="${esc(d.short)}">${xs.map(e => opt(e.id, kind === 'fragment' ? `${e.name} — ${e.cat || ''}, ${e.rarity || ''}` : e.name, st[kind === 'fragment' ? 'f' : 't'])).join('')}</optgroup>` : ''; }).join('');
+  const cls = [1, 2].map(t => `<optgroup label="Тир ${t === 1 ? 'I' : 'II'}">${of(['class']).filter(c => c.tierN === t).map(c => opt(c.id, t === 2 ? `${c.name} (${c.base})` : c.name, st.c)).join('')}</optgroup>`).join('');
+  const races = of(['race']).map(r => opt(r.id, r.name, st.r)).join('');
+  const bopts = cur => opt('', '—', cur) + FAMS.map(f => `<optgroup label="${f}">${(W.rez?.bases || []).filter(b => b.fam === f).map(b => opt(b.key, `${b.name} (${b.key})`, cur)).join('')}</optgroup>`).join('');
+  return `<div class="em-form">
+    ${embSel('f', 'Фрагмент', opt('', '— оберіть —', st.f) + byDoc('fragment'), st.f)}
+    ${embSel('t', 'Термінал', opt('', '— без терміналу —', st.t) + opt('own', '— власний: основи й небезпека —', st.t) + byDoc('terminal'), st.t)}
+    <div class="em-own"${st.t === 'own' ? '' : ' hidden'}>
+      ${embSel('b1', 'Основа 1', bopts(st.b1), st.b1)}${embSel('b2', 'Основа 2', bopts(st.b2), st.b2)}
+      ${embSel('dg', 'Небезпека', Object.keys(DANG).map(d => opt(d, d, st.dg)).join(''), st.dg)}
+      ${embSel('age', 'Номер', opt('', '5 цифр — звичайний', st.age) + opt('древній', '3–4 цифри — древній', st.age) + opt('новий', '6 цифр — новий', st.age), st.age)}
+    </div>
+    ${embSel('c', 'Клас', opt('', '— не враховувати —', st.c) + cls, st.c)}
+    ${embSel('r', 'Раса', opt('', '— не враховувати —', st.r) + races, st.r)}
+    <details class="em-more"${st.rar || st.cpo || st.cb || st.rb || +st.cat || +st.mods ? ' open' : ''}><summary>Уточнити вручну</summary>
+      ${embSel('rar', 'Рідкість', opt('', 'як у фрагмента', st.rar) + RARS.map(r => opt(r, r, st.rar)).join(''), st.rar)}
+      ${embSel('cpo', 'Сумісність', opt('', 'з картки терміналу', st.cpo) + CMPL.map(c => opt(c[0], c[1], st.cpo)).join(''), st.cpo)}
+      ${embSel('cb', 'Напрям класу', opt('', 'автоматично', st.cb) + opt('own', 'свої', st.cb) + opt('none', 'нейтрально', st.cb) + opt('foreign', 'чужі', st.cb), st.cb)}
+      ${embSel('rb', 'Раса', opt('', 'автоматично', st.rb) + opt('aff', 'спорідненість', st.rb) + opt('none', 'нейтрально', st.rb) + opt('rej', 'відторгнення', st.rb), st.rb)}
+      ${embSel('cat', 'Каталізатор', [0, 5, 10, 15, 20].map(v => opt(v, v ? `+${v}%` : 'немає', st.cat)).join(''), st.cat)}
+      ${embSel('mods', 'Моди цієї категорії вже є', [0, 1, 2, 3].map(v => opt(v, v ? `${v} (+${5 * v}%)` : 'немає', st.mods)).join(''), st.mods)}
+    </details>
+    <p><button class="btn sm" type="button" id="emclr">Скинути</button></p>
+  </div>`;
+}
+let embDraw = null;
+view.addEventListener('change', ev => {
+  const k = ev.target.dataset && ev.target.dataset.k;
+  if (!k || mode !== 'embed' || !embDraw) return;
+  S.emb[k] = ev.target.value;
+  if (k === 'f') S.emb.rar = '';
+  if (k === 't') $('.em-own').hidden = ev.target.value !== 'own';
+  saveS(); embDraw();
+});
+function embed() {
+  page(`<div class="wrap"><div class="em">
+    <section class="panel em-l"><h2>Що вбудовуємо</h2>${embForm()}
+      <p class="sub">Рахує за Правилами 6 і Резонансом 5. Клас і раса визначають «свої» й «чужі» категорії автоматично; якщо майстер вирішив інакше, виправте в «Уточнити вручну».</p></section>
+    <section class="panel em-r" id="emout"></section></div></div>`, 'Вбудова', 'Калькулятор вбудови фрагмента: шанс, спотворення, летальний збій, людяність і що саме дасть цей термінал.', 'pl', 'embed');
+  const draw = () => {
+    const x = embCalc();
+    const o = $('#emout');
+    o.innerHTML = `<h2>${x.fr ? esc(x.fr.name) : 'Результат'}${x.te ? ` <small>на «${esc(x.te.name)}»</small>` : ''}</h2>${embOut(x)}`;
+    enhance(o);
+    const b = $('#emroll');
+    if (b) b.onclick = () => {
+      const v = 1 + Math.floor(Math.random() * 100);
+      const r = v <= x.ideal ? ['o-i', 'ідеально'] : v <= x.sh ? ['o-s', 'успіх'] : v <= x.failTo ? ['o-f', 'невдача'] : v <= 100 - x.L ? ['o-c', 'спотворення'] : ['o-l', 'летальний збій'];
+      $('#emres').innerHTML = `<b class="${r[0]}">${pad2(v)}</b> — ${r[1]}`;
+      showRoll({ e: 'd100 вбудова', t: v, d: r[1] });
+    };
+  };
+  embDraw = draw;
+  $('#emclr').onclick = () => { S.emb = Object.assign({}, EMB0); saveS(); embed(); };
+  draw();
+}
+
 // ---------- маршрутизація ----------
 function route() {
   hidePop(); closeDD();
@@ -996,6 +1187,12 @@ function route() {
   if (h === 'floors') return floors();
   if (h === 'books') return books();
   if (h === 'help') return help();
+  if (h === 'embed') return embed();
+  if (h.startsWith('embed:')) {
+    const e = ENT.get(h.slice(6)); embState();
+    if (e?.kind === 'fragment') { S.emb.f = e.id; S.emb.rar = ''; } else if (e?.kind === 'terminal') S.emb.t = e.id; else if (e?.kind === 'class') S.emb.c = e.id; else if (e?.kind === 'race') S.emb.r = e.id;
+    saveS(); history.replaceState(null, '', '#embed'); return embed();
+  }
   if (h === 'tools') return S.gm ? tools() : gmOnly('Майстерня');
   if (h === 'adventures') return S.gm ? adventures() : gmOnly('Пригоди');
   if (DOC.has(h)) return book(h, null);
