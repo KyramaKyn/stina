@@ -122,20 +122,14 @@ a.ref:hover { text-decoration: underline; }
 /* джерела: власний колір кожного документа */
 .s-rules { --sc: #4aa3e0; }
 .s-classes { --sc: #4cbf7f; }
-.s-best03 { --sc: #e3843f; }
-.s-best410 { --sc: #df5555; }
+.s-best { --sc: #e3843f; }
 .s-wallbest { --sc: #d5b23a; }
 .s-terminals { --sc: #3cc0b2; }
 .s-anomalies { --sc: #a87be3; }
 .s-world { --sc: #93a3bb; }
 .s-guide { --sc: #d561a8; }
-.s-classes2 { --sc: #7fd39f; }
 .s-races { --sc: #c9a25b; }
 .s-resonance { --sc: #5fd0e6; }
-.s-best2 { --sc: #f0a35e; }
-.s-bestdeep { --sc: #b8423f; }
-.s-terminals2 { --sc: #6fdccf; }
-.s-anomalies2 { --sc: #c4a3f0; }
 .src { color: var(--sc, var(--tx2)); font: 12px var(--uf); white-space: nowrap; }
 
 /* таблиці */

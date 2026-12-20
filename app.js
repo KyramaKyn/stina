@@ -54,7 +54,7 @@ const GMWHAT = HASGUIDE ? 'Довідник майстра, Майстерня �
 const KIND = { monster: 'Монстр', creature: 'Істота', anomaly: 'Аномалія', terminal: 'Термінал', class: 'Клас', fragment: 'Фрагмент', race: 'Раса' };
 const KCAT = { monster: 'bestiary', creature: 'bestiary', anomaly: 'anomaly-list', terminal: 'terminal-list', class: 'class-list', fragment: 'fragment-list', race: 'race-list' };
 const ROMAN = { I: 'механічні', II: 'стихійні', III: 'хімічні й біологічні', IV: 'просторові', V: 'ментальні', VI: 'душевні', VII: 'системні' };
-const MENU = { rules: 'rul', world: 'rul', classes: 'pl', classes2: 'pl', races: 'pl', resonance: 'pl', best03: 'dm', best410: 'dm', best2: 'dm', bestdeep: 'dm', wallbest: 'dm', terminals: 'dm', terminals2: 'dm', anomalies: 'dm', anomalies2: 'dm', guide: 'dm' };
+const MENU = { rules: 'rul', world: 'rul', classes: 'pl', races: 'pl', resonance: 'pl', best: 'dm', wallbest: 'dm', terminals: 'dm', anomalies: 'dm', guide: 'dm' };
 const byNum = (doc, num) => DOC.get(doc)?.secs.find(s => s.num === num);
 const fmtF = f => !f ? '—' : (f[0] === 0 && f[1] >= 99) ? 'будь-де' : f[1] >= 99 ? `${f[0]}+` : f[0] === f[1] ? String(f[0]) : `${f[0]}–${f[1]}`;
 const overlap = (f, a, b) => !!f && f[0] <= b && f[1] >= a;
@@ -378,9 +378,9 @@ const FLOORS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21];
 const frange = n => n === 11 ? [11, 20] : n === 21 ? [21, 99] : [n, n];
 const fname = n => n === 0 ? 'Поверхня' : n === 11 ? 'Поверхи 11–20' : n === 21 ? 'Поверхи 21+' : `Поверх ${n}`;
 function ftheme(n) {
-  const s410 = DOC.get('best410').secs.find(s => new RegExp(`^Поверх ${n}:`).test(s.title));
-  if (s410) return s410.title.split(':')[1].trim();
   if (n === 10) return 'десятий поверх, якого «не існує»';
+  const s410 = DOC.get('best').secs.find(s => new RegExp(`^Поверх ${n}:`).test(s.title));
+  if (s410) return s410.title.split(':')[1].trim();
   if (n === 11) return 'нижні поверхи, рейди й рідкісні раси';
   if (n === 21) return 'Земля аномалій і глибина Стіни';
   const ms = W.ents.filter(e => e.kind === 'monster' && e.floors && e.floors[0] === n && e.floors[1] === n && e.tier && e.tier[0] <= 2).slice(0, 3).map(e => e.name.toLowerCase());
@@ -806,10 +806,10 @@ function floor(n) {
   const li = (e, extra) => `<li>${refA(e.id, esc(e.name))} ${e.tier ? tierH(e.tier) : ''}<small>${esc(extra(e))}</small></li>`;
   const tabs = [];
   for (const s of DOC.get('anomalies').secs) if (/^5\.\d/.test(s.num) && overlap(secFloors(s) || parseRange(s.title), a, b)) tabs.push(s);
-  if (b <= 3) tabs.push(byNum('best03', '1.3'), byNum('best03', '1.1'));
-  if (a >= 4 && a <= 10) tabs.push(byNum('best410', '5'));
-  if (a >= 5 && a <= 9) tabs.push(byNum('best410', '2.3'));
-  if (n === 10) tabs.push(byNum('best410', '4.3'));
+  if (b <= 3) tabs.push(byNum('best', '1.3'), byNum('best', '1.1'));
+  if (a >= 4 && a <= 10) tabs.push(byNum('best', '8'));
+  if (a >= 5 && a <= 9) tabs.push(byNum('best', '5.3'));
+  if (n === 10) tabs.push(byNum('best', '7.3'));
   const secs = W.docs.filter(d => !d.gm || S.gm).flatMap(d => d.secs.filter(s => !s.intro && s.level <= 3 && overlap(secFloors(s), a, b))).filter(s => visible(s));
   const nav = FLOORS.map(f => `<a class="chip${f === n ? ' on' : ''}" href="#floor-${f}">${f === 0 ? 'Поверхня' : f === 11 ? '11–20' : f === 21 ? '21+' : f}</a>`).join('');
   page(`<div class="wrap"><div class="fl-nav"><a class="chip" href="#floors">← Усі поверхи</a>${nav}</div>
@@ -837,7 +837,7 @@ function help() {
       <div><span class="ct ct-z">З</span> <span class="ct ct-zb">Зб</span> <span class="ct ct-a">А</span> — що можна скрафтити: зілля, зброю чи броню, артефакт.</div>
       <div><span class="ct ct-t">Т</span> <span class="ct ct-k">К</span> — тілесна чи класова модифікація.</div>
       <div><span class="tier t1">1</span> <span class="tier t3">3</span> <span class="tier t5">5</span> — тир загрози, від 1 до 5.</div>
-      <div>${srcH('best03')} ${srcH('wallbest')} ${srcH('anomalies')} — з якого документа запис. Наведіть, щоб побачити назву.</div>
+      <div>${srcH('best')} ${srcH('wallbest')} ${srcH('anomalies')} — з якого документа запис. Наведіть, щоб побачити назву.</div>
     </div></section>
     <section class="panel"><h2>Каталоги</h2>
       <p>Бестіарій, аномалії, термінали, класи, раси й фрагменти влаштовані однаково: список зліва, картка праворуч. Поле пошуку фільтрує за назвою. Кнопка «Фільтр» відкриває кнопки-фільтри: перше клацання показує лише вибране (синя), друге ховає вибране (червона), третє вимикає. Заголовки стовпців сортують список. Кнопка з перехрещеними стрілками відкриває випадковий запис.</p>
@@ -879,9 +879,9 @@ function tools() {
     ${genBox('Тупик і скарб', [byNum('anomalies', '4.2'), byNum('anomalies', '4.4')])}
     ${genBox('Новий термінал', [byNum('terminals', '5'), byNum('terminals', '2.1')])}
     ${genBox('Спотворення при вбудові', [distort])}
-    ${genBox('Тип міазму', [byNum('best410', '2.3')])}
-    ${genBox('Зустрічі на поверхах 0–3', [byNum('best03', '1.3')])}
-    ${genBox('Зустрічі на поверхах 4–10', [byNum('best410', '5')])}
+    ${genBox('Тип міазму', [byNum('best', '5.3')])}
+    ${genBox('Зустрічі на поверхах 0–3', [byNum('best', '1.3')])}
+    ${genBox('Зустрічі на поверхах 4–10', [byNum('best', '8')])}
   </div>`, 'Майстерня', 'Кубики, генератори й таблиці для імпровізації. «Кинути все» збирає результат усіх таблиць блоку.', 'dm', 'tools');
   renderHist();
   $$('.dicebar .btn', view).forEach(b => b.addEventListener('click', () => { const e = b.dataset.e; showRoll(e === 'adv' ? d20x(true) : e === 'dis' ? d20x(false) : roll(e)); }));
@@ -1118,7 +1118,8 @@ function embSel(id, label, opts, val, extra = '') {
 const opt = (v, t, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
 function embForm() {
   const st = embState();
-  const byDoc = kind => W.docs.map(d => { const xs = of([kind]).filter(e => e.doc === d.id && visible(e)).sort((a, b) => a.name.localeCompare(b.name, 'uk')); return xs.length ? `<optgroup label="${esc(d.short)}">${xs.map(e => opt(e.id, kind === 'fragment' ? `${e.name} — ${e.cat || ''}, ${e.rarity || ''}` : e.name, st[kind === 'fragment' ? 'f' : 't'])).join('')}</optgroup>` : ''; }).join('');
+  const chapOf = id => { let x = SEC.get(id); while (x && x.level > 2 && x.parent && SEC.has(x.parent)) x = SEC.get(x.parent); return x && x.level === 2 ? x : null; };
+  const byDoc = kind => { const g = new Map(); for (const e of of([kind]).filter(visible)) { const c = chapOf(e.sec); const k = c ? c.id : e.doc; if (!g.has(k)) g.set(k, { label: c ? c.title.replace(/\s*\[гра\]/, '') : DOC.get(e.doc).short, xs: [] }); g.get(k).xs.push(e); } return [...g.values()].map(({ label, xs }) => `<optgroup label="${esc(label)}">${xs.sort((a, b) => a.name.localeCompare(b.name, 'uk')).map(e => opt(e.id, kind === 'fragment' ? `${e.name} — ${e.cat || ''}, ${e.rarity || ''}` : e.name, st[kind === 'fragment' ? 'f' : 't'])).join('')}</optgroup>`).join(''); };
   const cls = [1, 2].map(t => `<optgroup label="Тир ${t === 1 ? 'I' : 'II'}">${of(['class']).filter(c => c.tierN === t).map(c => opt(c.id, t === 2 ? `${c.name} (${c.base})` : c.name, st.c)).join('')}</optgroup>`).join('');
   const races = of(['race']).map(r => opt(r.id, r.name, st.r)).join('');
   const bopts = cur => opt('', '—', cur) + FAMS.map(f => `<optgroup label="${f}">${(W.rez?.bases || []).filter(b => b.fam === f).map(b => opt(b.key, `${b.name} (${b.key})`, cur)).join('')}</optgroup>`).join('');
