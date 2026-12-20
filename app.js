@@ -368,6 +368,7 @@ const ICON = {
   eye: '<path d="M4 24s8-12 20-12 20 12 20 12-8 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="5"/>',
   dice: '<rect x="5" y="15" width="21" height="21" rx="3"/><path d="M11 21v.5M20 30v.5M15.5 25.5v.5"/><path d="M29 10l13 4-4 15-13-4z"/><path d="M34 17v.5"/>',
   map: '<path d="M5 10l13-4 12 4 13-4v32l-13 4-12-4-13 4z"/><path d="M18 6v32M30 10v32"/>',
+  sheet: '<rect x="9" y="5" width="30" height="38" rx="2"/><path d="M15 14h18M15 21h18M15 28h11"/><circle cx="31" cy="34" r="3.5"/>',
   embed: '<rect x="6" y="6" width="36" height="26" rx="2"/><path d="M24 11v16M16 19h16"/><path d="M17 42h14M24 32v10"/>',
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`;
@@ -429,7 +430,7 @@ function home() {
   const docs = W.docs.filter(d => !d.gm || S.gm).map(d => `<li>${srcH(d.id)}<a href="#${d.id}">${esc(d.short)}</a><small>${esc(d.desc)}</small></li>`).join('');
   page(`<div class="home">
     <div class="hrow">
-      <section class="hg pl"><h2>Гравцям</h2><div class="tiles">${tile('#class-list', 'Класи', 'classes')}${tile('#race-list', 'Раси', 'races')}${tile('#fragment-list', 'Фрагменти й моди', 'frag')}${tile('#embed', 'Вбудова', 'embed')}</div></section>
+      <section class="hg pl"><h2>Гравцям</h2><div class="tiles">${tile('#sheet', 'Лист персонажа', 'sheet')}${tile('#class-list', 'Класи', 'classes')}${tile('#race-list', 'Раси', 'races')}${tile('#fragment-list', 'Фрагменти й моди', 'frag')}${tile('#embed', 'Вбудова', 'embed')}</div></section>
       <section class="hg ru"><h2>Правила</h2><div class="tiles">${tile('#rules', 'Правила гри', 'd20')}${tile('#world', 'Світ і Система', 'tower')}${tile('#books', 'Документи', 'books')}${tile('#help', 'Довідка', 'help')}</div></section>
     </div>
     <section class="hg dm"><h2>Майстру</h2><div class="tiles">${tile('#bestiary', 'Бестіарій', 'beast')}${tile('#anomaly-list', 'Аномалії', 'vortex')}${tile('#terminal-list', 'Термінали', 'term')}${HASGUIDE ? tile('#guide', 'Довідник майстра', 'eye', 'gmo') : ''}${tile('#tools', 'Майстерня', 'dice', 'gmo')}${tile('#adventures', 'Пригоди', 'map', 'gmo')}</div>
@@ -839,6 +840,19 @@ function help() {
       <div><span class="tier t1">1</span> <span class="tier t3">3</span> <span class="tier t5">5</span> — тир загрози, від 1 до 5.</div>
       <div>${srcH('best')} ${srcH('wallbest')} ${srcH('anomalies')} — з якого документа запис. Наведіть, щоб побачити назву.</div>
     </div></section>
+    <section class="panel" id="help-sheet"><h2>Лист персонажа</h2>
+      <p><a href="#sheet">Лист персонажа</a> (меню «Гравцю») сам рахує всі числа й пояснює кожне. Як створити персонажа:</p>
+      <ol class="hl">
+        <li><b>Новий персонаж.</b> Натисніть «Створити персонажа». Угорі з'явиться список «Як створити персонажа»: зроблені кроки позначаються ✔, кнопка «Перейти» веде до потрібного поля.</li>
+        <li><b>Хто це.</b> Ім'я і ким ти був до Стіни. Статус розхідник, ранг 1, людяність і духовний ресурс 100% уже стоять.</li>
+        <li><b>Характеристики.</b> Впишіть 15, 14, 13, 12, 10, 8 у колонку «База» — лист підкаже, які числа ще вільні. Людина ставить «+1» у двох рядках. Модифікатори й рятівні кидки рахуються самі, поруч написано, за що відповідає кожна характеристика.</li>
+        <li><b>Навички.</b> У колонці «Володіння» оберіть, звідки навичка: дві «до Стіни», одна «людина», а після вибору класу — «клас» (такі позначені «к»). Лист рахує, скільки ще можна взяти.</li>
+        <li><b>Клас.</b> Його обирають на першому терміналі зі списку майстра. Після вибору з'являться кістка здоров'я, енергія, Захист, СК навичок, класовий предмет, напрям і риси на всіх рангах: отримані позначені, наступна підсвічена.</li>
+        <li><b>Модифікації.</b> «+ Додати модифікацію»: оберіть фрагмент, і назва, категорія, рідкість та ефект підставляться. «Кинути» рахує втрату людяності за правилами: категорія раси — 0, третій мод категорії — половина, спорідненість — ще −2. Бонуси модів самі додаються до характеристик, Захисту й здоров'я, а класові моди займають слоти. Ще зручніше почати з <a href="#embed">Вбудови</a>: оберіть персонажа, фрагмент і термінал, киньте d100 і натисніть «Записати в лист персонажа».</li>
+        <li><b>Що далі.</b> Цей блок показує, що дасть наступний ранг, як перейти в клас II тиру, скільки модів бракує до еволюції й які раси вже відкриті, скільки видів ще вбити до нового статусу. Коли майстер дає ранг, натисніть «записати».</li>
+        <li><b>Еволюція.</b> Коли вона вдалася, оберіть расу й натисніть «Еволюція вдалася»: лист поставить нову расу й норму людяності, зробить моди расовими (вони звільнять слоти) і додасть 1 до КЗ.</li>
+      </ol>
+      <p>Сині числа — це кидки: клацніть, щоб кинути d20 з цим бонусом. Лист зберігається в цьому браузері. «Перенести на інший пристрій» дає текст, який можна вставити на іншому пристрої. «Друк» друкує лист без меню й кнопок.</p></section>
     <section class="panel"><h2>Каталоги</h2>
       <p>Бестіарій, аномалії, термінали, класи, раси й фрагменти влаштовані однаково: список зліва, картка праворуч. Поле пошуку фільтрує за назвою. Кнопка «Фільтр» відкриває кнопки-фільтри: перше клацання показує лише вибране (синя), друге ховає вибране (червона), третє вимикає. Заголовки стовпців сортують список. Кнопка з перехрещеними стрілками відкриває випадковий запис.</p>
       <p>Вкладка «Пов'язане» показує поверхи, фрагмент, схожих істот, класи II тиру. «У документі» відкриває місце в повному тексті.</p></section>
@@ -1018,7 +1032,7 @@ const baseOf = k => W.rez?.bases.find(b => b.key.startsWith(k) || k.startsWith(b
 const famsOf = keys => [...new Set(keys.map(k => baseOf(k)?.fam).filter(Boolean))];
 const rarN = r => /міфічн/.test(r) ? 'міфічний' : /легендарн/.test(r) ? 'легендарний' : /епічн/.test(r) ? 'епічний' : /незвичайн/.test(r) ? 'незвичайний' : /рідкісн|особлив/.test(r) ? 'рідкісний' : 'звичайний';
 const tAge = num => !num ? '' : num.length <= 4 ? 'древній' : num.length >= 6 ? 'новий' : '';
-const EMB0 = { f: '', t: '', c: '', r: '', cb: '', rb: '', cpo: '', rar: '', cat: 0, mods: 0, b1: 'біо', b2: '', dg: 'звичайний', age: '' };
+const EMB0 = { ch: '', f: '', t: '', c: '', r: '', cb: '', rb: '', cpo: '', rar: '', cat: 0, mods: 0, b1: 'біо', b2: '', dg: 'звичайний', age: '' };
 function embState() { return (S.emb = Object.assign({}, EMB0, S.emb || {})); }
 function clsLists(c) {
   if (!c) return { own: [], foreign: [], res: [] };
@@ -1030,6 +1044,7 @@ function clsLists(c) {
 }
 function embCalc() {
   const st = embState();
+  const chr = st.ch ? CH.list.find(y => y.id === st.ch) : null;
   const fr = ENT.get(st.f), te = st.t && st.t !== 'own' ? ENT.get(st.t) : null, cl = ENT.get(st.c), ra = ENT.get(st.r);
   const cat = fr ? fr.cat || '' : '';
   const rar = st.rar || (fr ? rarN(fr.rarity || '') : 'звичайний');
@@ -1058,7 +1073,9 @@ function embCalc() {
   if (cdir === 'own') parts.push(['Клас: свої', 10]); else if (cdir === 'foreign') parts.push(['Клас: чужі', -10]);
   if (rdir === 'aff') parts.push(['Раса: спорідненість', 10]); else if (rdir === 'rej') parts.push(['Раса: відторгнення', -10]);
   if (+st.cat) parts.push(['Каталізатор', +st.cat]);
-  if (+st.mods) parts.push([`Моди цієї категорії вже є: ${st.mods}`, Math.min(15, 5 * st.mods)]);
+  const autoMods = chr && cat ? chr.mods.filter(m => !m.racial && catKeys(m.cat).some(k => catKeys(cat).includes(k))).length : 0;
+  const nMods = +st.mods || autoMods;
+  if (nMods) parts.push([`Моди цієї категорії вже є: ${nMods}${+st.mods ? '' : ' (з листа)'}`, Math.min(15, 5 * nMods)]);
   if (age === 'новий') parts.push(['Новий термінал (6 цифр)', 5]);
   let sh = parts.reduce((a, p) => a + p[1], 0);
   const raw = sh;
@@ -1070,8 +1087,10 @@ function embCalc() {
   if (sh + C + L > 100) { notes.push(`Ш + С + Л = ${sh + C + L} > 100, тож Ш зменшено до ${Math.max(0, 100 - C - L)}%.`); sh = Math.max(0, 100 - C - L); }
   sh = Math.max(0, sh);
   const ideal = Math.floor(sh / 10), failTo = 100 - C - L;
-  const loss = RARB[rar][1] + (rdir === 'aff' ? ' − 2' : '');
-  return { st, fr, te, cl, ra, cat, rar, keys, fams, danger, age, paradox, cmp, cmpRow, cmpWhy, cdir, cwhy, rdir, rwhy, CL, parts, sh, C, L, ideal, failTo, loss, notes };
+  const raceOwn = !!(ra && ra.id !== HUMAN && cat && splitL(ra.genome).some(it => catHit(it, cat)));
+  const lossD = raceOwn ? '' : RARB[rar][1] + (rdir === 'aff' ? '-2' : '');
+  const loss = raceOwn ? '0' : (nMods >= 2 ? '½ × ' : '') + RARB[rar][1] + (rdir === 'aff' ? ' − 2' : '');
+  return { st, fr, te, cl, ra, cat, rar, keys, fams, danger, age, paradox, cmp, cmpRow, cmpWhy, cdir, cwhy, rdir, rwhy, CL, parts, sh, C, L, ideal, failTo, loss, lossD, chr, notes };
 }
 const pad2 = n => n >= 100 ? '00' : String(n).padStart(2, '0');
 const rng = (a, b) => a > b ? '—' : a === b ? pad2(a) : `${pad2(a)}–${pad2(b)}`;
@@ -1079,14 +1098,15 @@ function embOut(x) {
   if (!x.fr) return '<div class="empty">Оберіть фрагмент, щоб порахувати шанс.</div>';
   if (x.cmpRow[2] == null) return `<div class="em-bad"><b>Термінал відмовляє.</b> Категорія «${esc(x.cat)}» для нього несумісна (${esc(x.cmpWhy)}). Шукайте інший термінал або змініть сумісність вручну.</div>`;
   const out = [];
-  out.push(`<div class="em-big"><div><b>${x.sh}%</b><span>Ш — шанс успіху</span></div><div><b>${x.C}%</b><span>С — спотворення</span></div><div><b>${x.L}%</b><span>Л — летальний збій</span></div><div><b><span class="dice" data-d="${esc(x.loss.replace(' − ', '-'))}" title="Кинути">${esc(x.loss)}</span></b><span>втрата людяності</span></div></div>`);
+  out.push(`<div class="em-big"><div><b>${x.sh}%</b><span>Ш — шанс успіху</span></div><div><b>${x.C}%</b><span>С — спотворення</span></div><div><b>${x.L}%</b><span>Л — летальний збій</span></div><div><b>${x.lossD ? `<span class="dice" data-d="${esc(x.lossD)}" title="Кинути">${esc(x.loss)}</span>` : esc(x.loss)}</b><span>втрата людяності${x.loss === '0' ? ': категорія раси' : x.loss.startsWith('½') ? ': уже є 2 моди' : ''}</span></div></div>`);
   out.push(`<table class="em-d"><tr><th>d100</th><th>Результат</th></tr>
     <tr class="o-i"><td>${rng(1, x.ideal)}</td><td>Ідеальна вбудова: мод працює, людяність не знімається</td></tr>
     <tr class="o-s"><td>${rng(x.ideal + 1, x.sh)}</td><td>Успіх: мод працює, знімається людяність</td></tr>
     <tr class="o-f"><td>${rng(x.sh + 1, x.failTo)}</td><td>Невдача: фрагмент згорів, тіло не змінилося</td></tr>
     <tr class="o-c"><td>${rng(x.failTo + 1, 100 - x.L)}</td><td>Спотворення: мод з викривленням (Правила 6.4), повна втрата людяності</td></tr>
     <tr class="o-l"><td>${rng(101 - x.L, 100)}</td><td>Летальний збій (Правила 6.5)</td></tr></table>
-    <p><button class="btn pri" type="button" id="emroll">Кинути d100</button> <span id="emres" class="em-res"></span></p>`);
+    <p><button class="btn pri" type="button" id="emroll">Кинути d100</button> <span id="emres" class="em-res"></span></p>
+    <p><button class="btn sm" type="button" id="emsheet">Записати в лист персонажа</button> <span class="sub">${x.chr ? `у лист «${esc(x.chr.name || 'Без імені')}»: результат кидка, варіант і термінал підставляться` : 'відкриє лист персонажа з уже заповненою формою модифікації'}</span></p>`);
   out.push(`<h3 class="rh">Звідки числа</h3><ul class="em-w">${x.parts.map(p => `<li><span>${esc(p[0])}</span><b>${p[1] > 0 && p !== x.parts[0] ? '+' : ''}${p[1]}%</b></li>`).join('')}
     <li class="sm"><span>Небезпека «${esc(x.danger)}»${x.paradox ? ', парадоксальний: Л = 0' : ''}${RARX[x.rar] ? `, рідкість «${x.rar}»` : ''}${x.cdir === 'foreign' ? ', чужий клас' : ''}${x.rdir === 'rej' ? ', відторгнення' : ''}${x.age === 'древній' ? ', древній термінал' : ''}</span><b>С ${x.C} · Л ${x.L}</b></li></ul>
     ${x.notes.map(n => `<p class="sub">${esc(n)}</p>`).join('')}
@@ -1124,6 +1144,7 @@ function embForm() {
   const races = of(['race']).map(r => opt(r.id, r.name, st.r)).join('');
   const bopts = cur => opt('', '—', cur) + FAMS.map(f => `<optgroup label="${f}">${(W.rez?.bases || []).filter(b => b.fam === f).map(b => opt(b.key, `${b.name} (${b.key})`, cur)).join('')}</optgroup>`).join('');
   return `<div class="em-form">
+    ${CH.list.length ? embSel('ch', 'Персонаж з листа', opt('', '— не брати —', st.ch) + CH.list.map(y => opt(y.id, y.name || 'Без імені', st.ch)).join(''), st.ch) : ''}
     ${embSel('f', 'Фрагмент', opt('', '— оберіть —', st.f) + byDoc('fragment'), st.f)}
     ${embSel('t', 'Термінал', opt('', '— без терміналу —', st.t) + opt('own', '— власний: основи й небезпека —', st.t) + byDoc('terminal'), st.t)}
     <div class="em-own"${st.t === 'own' ? '' : ' hidden'}>
@@ -1149,6 +1170,7 @@ view.addEventListener('change', ev => {
   const k = ev.target.dataset && ev.target.dataset.k;
   if (!k || mode !== 'embed' || !embDraw) return;
   S.emb[k] = ev.target.value;
+  if (k === 'ch') { const y = CH.list.find(z => z.id === ev.target.value); if (y) { S.emb.c = y.cls2 || y.cls || ''; S.emb.r = y.race || ''; S.emb.mods = 0; } saveS(); return embed(); }
   if (k === 'f') S.emb.rar = '';
   if (k === 't') $('.em-own').hidden = ev.target.value !== 'own';
   saveS(); embDraw();
@@ -1156,9 +1178,11 @@ view.addEventListener('change', ev => {
 function embed() {
   page(`<div class="wrap"><div class="em">
     <section class="panel em-l"><h2>Що вбудовуємо</h2>${embForm()}
-      <p class="sub">Рахує за Правилами 6 і Резонансом 5. Клас і раса визначають «свої» й «чужі» категорії автоматично; якщо майстер вирішив інакше, виправте в «Уточнити вручну».</p></section>
+      <p class="sub">Рахує за Правилами 6 і Резонансом 5. Оберіть персонажа з листа: клас, раса й наявні моди підставляться самі. Клас і раса визначають «свої» й «чужі» категорії автоматично; якщо майстер вирішив інакше, виправте в «Уточнити вручну».</p></section>
     <section class="panel em-r" id="emout"></section></div></div>`, 'Вбудова', 'Калькулятор вбудови фрагмента: шанс, спотворення, летальний збій, людяність і що саме дасть цей термінал.', 'pl', 'embed');
+  let lastEm = '';
   const draw = () => {
+    lastEm = '';
     const x = embCalc();
     const o = $('#emout');
     o.innerHTML = `<h2>${x.fr ? esc(x.fr.name) : 'Результат'}${x.te ? ` <small>на «${esc(x.te.name)}»</small>` : ''}</h2>${embOut(x)}`;
@@ -1167,13 +1191,603 @@ function embed() {
     if (b) b.onclick = () => {
       const v = 1 + Math.floor(Math.random() * 100);
       const r = v <= x.ideal ? ['o-i', 'ідеально'] : v <= x.sh ? ['o-s', 'успіх'] : v <= x.failTo ? ['o-f', 'невдача'] : v <= 100 - x.L ? ['o-c', 'спотворення'] : ['o-l', 'летальний збій'];
+      lastEm = r[1];
       $('#emres').innerHTML = `<b class="${r[0]}">${pad2(v)}</b> — ${r[1]}`;
       showRoll({ e: 'd100 вбудова', t: v, d: r[1] });
+    };
+    const bs = $('#emsheet');
+    if (bs) bs.onclick = () => {
+      const on = x.fr.vars ? x.fr.vars.findIndex(w => w.g.some(g => x.fams.includes(g))) : -1;
+      const d = Object.assign({}, ADD0, { f: x.fr.id, v: x.fr.vars ? String(Math.max(0, on)) : '', term: x.te ? x.te.id : '', floor: !(/заборон/.test(x.danger) || x.keys.some(k => /іоно/.test(k))), res: ['ідеально', 'успіх', 'спотворення'].includes(lastEm) ? lastEm : 'успіх' });
+      fillFromFrag(d);
+      if (d.res === 'ідеально') d.hum = 0;
+      if (lastEm === 'невдача' || lastEm === 'летальний збій') toast('Останній кидок — ' + lastEm + ': модифікації немає. Форму все одно відкрито, якщо майстер вирішив інакше.', 7000);
+      S.shAdd = d; SHOPEN.add('add');
+      if (x.st.ch && CH.list.some(y => y.id === x.st.ch)) CH.cur = x.st.ch;
+      saveS(); saveCH(); location.hash = '#sheet';
     };
   };
   embDraw = draw;
   $('#emclr').onclick = () => { S.emb = Object.assign({}, EMB0); saveS(); embed(); };
   draw();
+}
+
+// ---------- лист персонажа ----------
+const STATS = [
+  ['СИЛ', 'Сила', 'удари, носіння ваги, ламання'],
+  ['СПР', 'Спритність', 'влучність, ухиляння, ініціатива, тиша'],
+  ['СТА', 'Статура', "здоров'я, витримка, опір отрутам і модифікаціям"],
+  ['ІНТ', 'Інтелект', 'аналіз, техніка, магічні формули, читання Системи'],
+  ['ЧУТ', 'Чуття', 'уважність, виживання, інтуїція, природна магія'],
+  ['ВОЛ', 'Воля', 'опір страху й впливу на розум, лідерство, контракти, людяність'],
+];
+const SKILLS = [
+  ['Атлетика', 'СИЛ', 'лазіння по Стіні, плавання, боротьба'],
+  ['Акробатика', 'СПР', 'рівновага, падіння, вивертання'],
+  ['Непомітність', 'СПР', 'сховатися, прокрастися повз монстра'],
+  ['Спритність рук', 'СПР', 'замки, кишені, пастки'],
+  ['Аналіз', 'ІНТ', 'повідомлення Системи, слабкі місця монстра, логіка аномалій'],
+  ['Техніка', 'ІНТ', 'механізми, зброя, ремонт, «злам» терміналів'],
+  ['Магознавство', 'ІНТ', 'стихії, ритуали, сигіли, джерела мани'],
+  ['Медицина', 'ЧУТ', "перев'язки, отрути, стабілізація; розбирання гуманоїдів"],
+  ['Виживання', 'ЧУТ', 'сліди, їжа, орієнтування, добування фрагментів'],
+  ['Уважність', 'ЧУТ', 'помітити засідку, пастку, аномалію'],
+  ['Інтуїція', 'ЧУТ', 'розпізнати брехню, відчути небезпеку'],
+  ['Переконання', 'ВОЛ', 'домовитися, торгуватися'],
+  ['Обман', 'ВОЛ', 'брехня, маскування'],
+  ['Залякування', 'ВОЛ', 'тиск, погрози'],
+];
+const SKSRC = { к: 'клас', д: 'до Стіни', р: 'людина', і: 'інше' };
+const ARR = [15, 14, 13, 12, 10, 8];
+const AVG = { d6: 4, d8: 5, d10: 6, d12: 7 };
+const PB = r => r >= 9 ? 6 : r >= 7 ? 5 : r >= 5 ? 4 : r >= 3 ? 3 : 2;
+const SKR = r => ['I', 'I', 'II', 'II', 'III', 'III', 'IV', 'IV', 'V', 'V'][r - 1];
+const SPARK = r => r >= 9 ? '3d10' : r >= 5 ? '2d10' : '1d10';
+const sgn = n => (n < 0 ? '−' : '+') + Math.abs(n);
+const d20 = (m, t = '') => `<span class="dice" data-d="d20${m < 0 ? '-' : '+'}${Math.abs(m)}" title="Кинути d20 ${sgn(m)}${t ? ' — ' + esc(t) : ''}">${sgn(m)}</span>`;
+const HUMAN = 'rac-lyudyna';
+const STATUS = {
+  'розхідник': 'Старт. Лише три запити до терміналу: реєстрація, зміна імені, зміна класу. Фрагменти сам не вбудовує: термінал для нього має активувати прохідник.',
+  'прохідник': 'Повний доступ до терміналів, квестів і нагород. Десятина: раз на 10 днів убити монстра всередині Стіни.',
+  'юстиціар': 'Окрема гілка поруч із прохідником. Квести на порушників і бедствия; десятина — літун раз на 10 днів.',
+  'мирний': 'Мирне населення й ті, хто зламав десятину. Квестів і десятини немає, мирне життя повертає людяність.',
+};
+const HZ = h => h >= 76 ? ['Людина', 'Зміни непомітні або їх легко сховати.', 'z1']
+  : h >= 51 ? ['Позначений', 'Мутації видно. Ті, хто боїться монстрів, насторожені: перешкода на Переконання з ними.', 'z2']
+  : h === 50 ? ['Нижня планка', 'Звичайні термінали нижче не опускають і більше нічого не вбудовують. Відкривається еволюція.', 'z3']
+  : h >= 1 ? ['Бедствие', `Система позначає тебе як загрозу, юстиціари отримують нагороду за тебе. Після кожного довгого відпочинку — рятівний ВОЛ зі СК ${10 + Math.floor((50 - h) / 5)}; провал — сцену тілом керує інстинкт ланцюга.`, 'z4']
+  : ['Монстр Стіни', 'Особистості більше немає: персонаж переходить до майстра. Повернути його можна лише великим сюжетним квестом.', 'z5'];
+const SOULW = ['Ран немає.', 'Перешкода на рятівні кидки ВОЛ.', 'Кошмари: довгий відпочинок відновлює лише половину енергії.', 'Перешкода на всі перевірки й атаки; під час вбудови Ш −10%.', 'Кожна нова рана знімає ще 1d4 ДР; перешкода на рятівні проти тьми й пустоти.', 'На початку кожної сцени — рятівний ВОЛ зі СК 15, інакше сценою керує те, що тебе поранило.', 'Душа тріскає: ДР −2d10, людяність −1d10, рани опускаються до 3.'];
+const EXH = ['Виснаження немає.', 'Перешкода на перевірки.', 'Швидкість удвічі менша.', 'Перешкода на атаки й рятівні кидки.', "Максимум здоров'я удвічі менший.", 'Швидкість 0.', 'Смерть.'];
+const ELW = /^(вогонь|холод|вода|вітер|земля|блискавка)$/;
+const catKeys = cat => String(cat || '').split(/,\s*/).map(x => {
+  const m = /^([^(]+?)\s*(?:\((.*)\))?$/.exec(x.trim());
+  if (!m) return '';
+  const main = m[1].trim().toLowerCase(), sub = (m[2] || '').trim().toLowerCase();
+  return /^елементал/.test(main) && ELW.test(sub) ? `${main} (${sub})` : main;
+}).filter(Boolean);
+const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const yes = (ok, t) => `<li class="${ok ? 'ok' : 'no'}"><b>${ok ? '✔' : '✘'}</b> ${t}</li>`;
+
+const CH = Object.assign({ list: [], cur: null }, store.get('wall.chars', {}));
+const saveCH = () => store.set('wall.chars', CH);
+const curCh = () => CH.list.find(c => c.id === CH.cur) || CH.list[0] || null;
+const newId = () => 'ch' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const CH0 = () => ({ id: newId(), name: '', player: '', before: '', look: '', status: 'розхідник', smot: false, korr: false, mk: {}, rank: 1, race: HUMAN, hpick: [], cls: '', cls2: '', kz: 0, base: {}, sk: {}, hp: '', en: '', hd: '', armor: 0, shield: 0, defx: 0, enx: 0, hpx: 0, spd: 9, hum: 100, dr: 100, drk: false, sw: 0, exh: 0, rad: 0, cond: '', kills: [], days: 0, mods: [], bag: [], gear: 'Обдерте вбрання; одна річ, знайдена в Місті.', notes: '', guide: true });
+for (let i = 0; i < CH.list.length; i++) CH.list[i] = Object.assign(CH0(), CH.list[i]);
+const ADD0 = { edit: -1, f: '', v: '', name: '', cat: '', rar: 'звичайний', type: 'тілесна', eff: '', st: '', sn: 1, def: 0, hp: 0, hum: '', term: '', res: 'успіх', apply: true, floor: true, racial: false, ether: false, bag: -1 };
+const addState = () => (S.shAdd = Object.assign({}, ADD0, S.shAdd || {}));
+const SHOPEN = new Set(['guide']);
+let shFocus = null;
+
+function fillFromFrag(d) {
+  const fr = ENT.get(d.f);
+  if (!fr) return;
+  d.name = fr.name; d.cat = fr.cat || ''; d.rar = rarN(fr.rarity || '');
+  const v = fr.vars ? fr.vars[+d.v || 0] : null;
+  const h = v ? v.h : fr.html.replace(/^[\s\S]*?<div class="sb-m">[\s\S]*?<\/div>/, '').replace(/<\/div>\s*$/, '');
+  d.eff = plain(h).replace(/\s+/g, ' ').trim();
+  d.type = v ? (/ct-k/.test(v.h) ? 'класова' : 'тілесна') : (fr.mtypes && fr.mtypes.length === 1 ? fr.mtypes[0] : d.type);
+  const sm = /\+\s*(\d)\s*(?:до\s+)?(СИЛ|СПР|СТА|ІНТ|ЧУТ|ВОЛ)|(СИЛ|СПР|СТА|ІНТ|ЧУТ|ВОЛ)\s*\+\s*(\d)/.exec(d.eff);
+  d.st = sm ? sm[2] || sm[3] : ''; d.sn = sm ? +(sm[1] || sm[4]) : 1;
+  const dm = /\+\s*(\d)\s*(?:до\s+)?Захисту/.exec(d.eff);
+  d.def = dm ? +dm[1] : 0;
+}
+
+function chCalc(c) {
+  const ra = ENT.get(c.race) || ENT.get(HUMAN);
+  let c1 = ENT.get(c.cls), c2 = ENT.get(c.cls2);
+  if (c1 && c1.tierN !== 1) c1 = null;
+  if (!c1 || !c2 || c2.tierN !== 2 || c2.base !== c1.name) c2 = null;
+  const human = ra.id === HUMAN;
+  const rb = {}, mb = {};
+  if (human) for (const k of (c.hpick || []).slice(0, 2)) rb[k] = (rb[k] || 0) + 1;
+  else for (const m of String(ra.stats).matchAll(/(СИЛ|СПР|СТА|ІНТ|ЧУТ|ВОЛ)\s*\+\s*(\d+)/g)) rb[m[1]] = (rb[m[1]] || 0) + +m[2];
+  for (const m of c.mods) if (m.st && +m.sn) mb[m.st] = (mb[m.st] || 0) + +m.sn;
+  const cap = human && !+c.kz ? 24 : 30;
+  const st = {};
+  for (const [k] of STATS) {
+    const b = c.base[k] === '' || c.base[k] == null ? null : +c.base[k];
+    const raw = (b ?? 10) + (rb[k] || 0) + (mb[k] || 0), v = Math.min(cap, raw);
+    st[k] = { b, r: rb[k] || 0, m: mb[k] || 0, raw, v, mod: Math.floor((v - 10) / 2) };
+  }
+  const r = Math.min(10, Math.max(1, +c.rank || 1)), pb = PB(r);
+  const die = c1 ? c1.die : '', dmax = +die.slice(1) || 0, con = st['СТА'].mod;
+  const sum = f => c.mods.reduce((a, m) => a + (+m[f] || 0), 0);
+  const hpMax = c1 ? Math.max(r, dmax + con + (r - 1) * ((AVG[die] || 0) + con) + sum('hp') + (+c.hpx || 0)) : null;
+  const keys = c1 ? (c1.key.match(/СИЛ|СПР|СТА|ІНТ|ЧУТ|ВОЛ/g) || []) : [];
+  const keyK = keys.length ? keys.reduce((a, k) => st[k].mod > st[a].mod ? k : a) : '';
+  const keyM = keyK ? st[keyK].mod : 0;
+  const enMax = c1 ? Math.max(0, 2 * r + keyM + (+c.enx || 0)) : null;
+  const defMods = sum('def');
+  const def = 10 + st['СПР'].mod + (+c.armor || 0) + (+c.shield || 0) + (+c.defx || 0) + defMods;
+  const tier = c2 ? 2 : c1 ? 1 : 0, slotCap = [0, 4, 6][tier];
+  const CL = clsLists(c2 || c1);
+  const mods = c.mods.map(m => {
+    const o = c1 ? listHit(CL.own, m.cat) : '', f = c1 && !o ? listHit(CL.foreign, m.cat) : '';
+    const dir = o ? 'own' : f ? 'foreign' : '';
+    return { m, dir, slots: m.type === 'класова' && !m.racial ? (dir === 'foreign' ? 2 : 1) : 0 };
+  });
+  const used = mods.reduce((a, x) => a + x.slots, 0);
+  const live = c.mods.filter(m => !m.racial);
+  const gmap = new Map();
+  for (const m of live) for (const k of catKeys(m.cat)) gmap.set(k, (gmap.get(k) || 0) + 1);
+  const genome = [...gmap].map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n || a.k.localeCompare(b.k, 'uk'));
+  const ownRace = k => !human && splitL(ra.genome).some(it => catHit(it, k));
+  const affRace = k => !!listHit(ra.aff, k);
+  const evo = of(['race']).filter(x => x.id !== ra.id && x.id !== HUMAN).map(x => {
+    const items = splitL(x.genome);
+    const best = items.map(it => ({ it, n: live.filter(m => catHit(it, m.cat)).length })).sort((a, b) => b.n - a.n)[0] || { it: '', n: 0 };
+    const dir = !!c1 && items.some(it => listHit(CL.own, it));
+    return { x, best, dir, ch: Math.max(0, 90 - 10 * (+c.kz || 0)) + (dir ? 10 : 0) };
+  }).sort((a, b) => b.best.n - a.best.n || a.x.name.localeCompare(b.x.name, 'uk'));
+  const kills = c.kills.filter(k => !k.fly).length, flyK = c.kills.filter(k => k.fly).length;
+  return { ra, c1, c2, human, st, cap, r, pb, die, con, hpMax, keyK, keyM, enMax, def, defMods, tier, slotCap, CL, mods, used, live, genome, ownRace, affRace, evo, kills, flyK, hz: HZ(+c.hum), baseHum: parseInt(ra.base) || 100 };
+}
+
+// --- поля ---
+const fld = (label, inner, hint = '', cls = '') => `<label class="sf ${cls}"><span>${label}</span>${inner}${hint ? `<small>${hint}</small>` : ''}</label>`;
+const inp = (k, v, attrs = '') => `<input data-s="${k}" value="${esc(v ?? '')}" ${attrs}>`;
+const num = (k, v, min, max, attrs = '') => `<input type="number" data-s="${k}" data-n value="${esc(v ?? '')}"${min != null ? ` min="${min}"` : ''}${max != null ? ` max="${max}"` : ''} ${attrs}>`;
+const txa = (k, v, rows = 2) => `<textarea data-s="${k}" rows="${rows}">${esc(v ?? '')}</textarea>`;
+const sel = (k, opts, attrs = '') => `<select data-s="${k}" ${attrs}>${opts}</select>`;
+const chk = (k, on, label, val = '') => `<label class="sh-cb"><input type="checkbox" data-s="${k}"${val ? ` value="${esc(val)}"` : ''}${on ? ' checked' : ''}> ${label}</label>`;
+const ph = (id, title, why, body, cls = '') => `<section class="panel sh-p ${cls}" id="${id}"><h2>${title}</h2>${why ? `<p class="sub why">${why}</p>` : ''}${body}</section>`;
+const box = (label, val, hint = '') => `<div class="sh-box"><span>${label}</span><b>${val}</b>${hint ? `<small>${hint}</small>` : ''}</div>`;
+
+function shBar(c) {
+  return `<section class="panel sh-bar">
+    <label class="em-f"><span>Персонаж</span><select id="shpick">${CH.list.map(x => opt(x.id, (x.name || 'Без імені') + (x.cls ? ` — ${ENT.get(x.cls)?.name || ''}` : ''), c.id)).join('')}</select></label>
+    <div class="sh-btns"><button class="btn sm pri" type="button" data-act="new">+ Новий персонаж</button><button class="btn sm" type="button" data-act="copy">Копія</button><button class="btn sm" type="button" data-act="print">Друк</button><button class="btn sm dng" type="button" data-act="del">Видалити</button></div>
+    <details class="sh-io" data-d="io"${SHOPEN.has('io') ? ' open' : ''}><summary>Перенести на інший пристрій</summary>
+      <p class="sub">Лист зберігається лише в цьому браузері. Щоб перенести його, скопіюйте текст і на іншому пристрої вставте в це саме поле, потім натисніть «Додати з тексту».</p>
+      <textarea id="shjson" rows="3" spellcheck="false">${esc(JSON.stringify(c))}</textarea>
+      <p><button class="btn sm" type="button" data-act="copyjson">Скопіювати</button> <button class="btn sm" type="button" data-act="import">Додати з тексту</button></p></details>
+  </section>`;
+}
+
+function shGuide(c, x) {
+  const base = STATS.map(([k]) => c.base[k]).filter(v => v !== '' && v != null).map(Number).sort((a, b) => b - a);
+  const arrOk = base.length === 6 && base.join() === ARR.join();
+  const cnt = s => Object.values(c.sk).filter(v => v === s).length;
+  const steps = [
+    [!!(c.name && c.before), 'Ім\'я і ким ти був до Стіни', 'Професія, звичка чи спогад: це зачепить твою особисту лінію (Правила 13).', 'sh-who'],
+    [arrOk, 'Характеристики', 'Розподіли 15, 14, 13, 12, 10, 8. Найбільше — у ключову характеристику класу, який хочеш (Правила 2).', 'sh-stats'],
+    [!x.human || (c.hpick || []).length === 2, 'Раса', 'На старті всі люди: +1 до двох характеристик і одна додаткова навичка. Людяність 100%.', 'sh-stats'],
+    [cnt('д') >= 2 && (!x.human || cnt('р') >= 1), 'Навички', 'Дві навички від того, ким ти був до Стіни, і одна будь-яка від людини.', 'sh-skills'],
+    [!!x.c1 && cnt('к') >= (x.c1?.skillN || 3), 'Клас', 'Після сесії 0 майстер запропонує три класи, обереш один на першому терміналі. Тоді візьми навички класу. До того поле лишається порожнім.', 'sh-who'],
+    [!!c.gear, 'Спорядження', 'Обдерте вбрання й одна річ, знайдена в Місті. Класовий предмет Система видасть разом із класом.', 'sh-gear'],
+  ];
+  const done = steps.filter(s => s[0]).length;
+  return `<details class="panel sh-guide" data-d="guide"${SHOPEN.has('guide') ? ' open' : ''}><summary><h2>Як створити персонажа</h2><span class="sub">${done} з ${steps.length} кроків</span></summary>
+    <ol class="sh-steps">${steps.map(s => `<li class="${s[0] ? 'ok' : ''}"><b>${s[0] ? '✔' : '○'} ${s[1]}.</b> ${s[2]} <button class="lnk" type="button" data-act="goto" data-v="${s[3]}">Перейти</button></li>`).join('')}</ol>
+    <p class="sub">Решту лист заповнить сам: статус розхідник, ранг 1, людяність 100%, духовний ресурс 100% (його веде майстер). Кожне число на листі пояснене поруч, а сині числа можна клацнути, щоб кинути d20 із цим бонусом.</p></details>`;
+}
+
+function shWho(c, x) {
+  const clsOpts = opt('', '— ще немає (обирається на першому терміналі) —', c.cls) + of(['class']).filter(k => k.tierN === 1).map(k => opt(k.id, `${k.name} (${k.die}, ${k.key})`, c.cls)).join('');
+  const br = x.c1 ? of(['class']).filter(k => k.tierN === 2 && k.base === x.c1.name) : [];
+  const c2Opts = opt('', x.c1 ? '— ще немає —' : '— спершу клас I тиру —', c.cls2) + br.map(k => opt(k.id, k.name, c.cls2)).join('');
+  const races = of(['race']);
+  const raceOpts = [['rules', 'Правила 8.1'], ['races', 'Документ «Раси»']].map(([d, l]) => `<optgroup label="${l}">${races.filter(r => r.doc === d).map(r => opt(r.id, r.name + (r.id === HUMAN ? ' (старт)' : ` — ${r.genome}`), c.race)).join('')}</optgroup>`).join('');
+  return ph('sh-who', 'Хто це', 'Основне про персонажа. Ранг, раса й клас визначають усі числа нижче.', `<div class="sh-grid">
+    ${fld('Ім\'я', inp('name', c.name, 'placeholder="Як тебе звуть у Стіні"'))}
+    ${fld('Гравець', inp('player', c.player))}
+    ${fld('Ким був до Стіни', txa('before', c.before), 'Звідки ти, що вмієш, одна річ чи спогад (Правила 13). Звідси дві навички.', 'w2')}
+    ${fld('Зовнішність і мутації', txa('look', c.look), 'Що видно з модифікацій: пір\'я, луска, очі. Від людяності 75 і нижче мутації вже не сховати.', 'w2')}
+    ${fld('Статус Системи', sel('status', Object.keys(STATUS).map(s => opt(s, s, c.status)).join('')), esc(STATUS[c.status] || ''))}
+    <div class="sf"><span>Надбудови й мітки</span><div class="sh-cbs">${chk('smot', c.smot, 'смотритель')}${chk('korr', c.korr, 'корректор')}${chk('mk.ren', c.mk.ren, 'ренегат')}${chk('mk.por', c.mk.por, 'порушник')}${chk('mk.dez', c.mk.dez, 'дезертир')}${+c.hum < 50 ? '<span class="tagw">бедствие</span>' : ''}</div><small>Смотритель і корректор — нагорода за Вершника й Далахана. ${refA('rules-10-5', 'Правила 10.5')}</small></div>
+    ${fld('Ранг (1–10)', `<span class="sh-num"><button class="btn sm" type="button" data-act="rank" data-v="-1" aria-label="Знизити ранг">−</button>${num('rank', c.rank, 1, 10)}<button class="btn sm" type="button" data-act="rank" data-v="1" aria-label="Підвищити ранг">+</button></span>`, `Освоєння ${sgn(x.pb)}, найвищий ранг навичок з фрагментів ${SKR(x.r)}. Ранг підвищує майстер за віхи, не за досвід (${refA('rules-4-1', 'Правила 4.1')}).`)}
+    ${fld('Критичні зміни (КЗ)', num('kz', c.kz, 0, 9), 'Скільки еволюцій уже пройдено. Кожна знижує шанс наступної на 10%.')}
+    ${fld('Раса', sel('race', raceOpts), `Базова людяність ${x.baseHum}%. ${x.human ? 'Інші раси відкриває еволюція.' : 'Геном: ' + esc(x.ra.genome) + '.'} ${refA(x.ra.id, 'Картка раси')}`, 'w2')}
+    ${fld('Клас I тиру', sel('cls', clsOpts), x.c1 ? `Кістка ${x.c1.die}, ключова ${esc(x.c1.key)}, рятівні ${esc(x.c1.saves.join(', '))}. ${refA(x.c1.id, 'Картка класу')}` : 'Майстер пропонує три класи після сесії 0 (Правила 7.1).')}
+    ${fld('Клас II тиру', sel('cls2', c2Opts, x.c1 ? '' : 'disabled'), x.c2 ? `Ключ: ${esc(x.c2.key)}. ${refA(x.c2.id, 'Картка класу')}` : 'Перехід з рангу 3: ключ із фрагментів і сумісний термінал (Правила 7.4).')}
+  </div>`);
+}
+
+function shStats(c, x) {
+  const left = ARR.slice();
+  for (const [k] of STATS) { const v = c.base[k]; if (v === '' || v == null) continue; const i = left.indexOf(+v); if (i >= 0) left.splice(i, 1); }
+  const vals = STATS.map(([k]) => c.base[k]).filter(v => v !== '' && v != null).map(Number);
+  const odd = vals.filter(v => !ARR.includes(v));
+  const rows = STATS.map(([k, n, w]) => {
+    const s = x.st[k], prof = x.c1 && x.c1.saves.includes(k);
+    const race = x.human ? chk('hpick', (c.hpick || []).includes(k), '+1', k) : (s.r ? sgn(s.r) : '—');
+    return `<tr${x.keyK === k ? ' class="key"' : ''}><th scope="row"><b>${k}</b><small>${n}</small></th>
+      <td>${num('base.' + k, c.base[k], 3, 20, 'class="sn" aria-label="' + n + ': база"')}</td><td class="c">${race}</td><td class="c">${s.m ? sgn(s.m) : '—'}</td>
+      <td class="c"><b>${s.v}</b>${s.raw > x.cap ? `<small class="no">межа ${x.cap}</small>` : ''}</td><td class="c big">${d20(s.mod, n)}</td>
+      <td class="c">${d20(s.mod + (prof ? x.pb : 0), 'рятівний ' + k)}${prof ? ' <span class="pf" title="Клас дає володіння: + Освоєння">✓</span>' : ''}</td><td class="sm wd">${w}</td></tr>`;
+  }).join('');
+  return ph('sh-stats', 'Характеристики', `Модифікатор = (значення − 10) ÷ 2, униз: 10 дає +0, 14 дає +2, 8 дає −1. Рятівний кидок = модифікатор + Освоєння (${sgn(x.pb)}), якщо клас дає володіння (✓). Окремого підвищення характеристик за ранг немає: сила береться з фрагментів (${refA('rules-2', 'Правила 2')}).`, `
+    <div class="tw"><table class="sh-t"><thead><tr><th>Хар.</th><th>База</th><th>Раса</th><th>Моди</th><th>Разом</th><th>Мод.</th><th>Рятівний</th><th class="wd">Для чого</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sub">${left.length ? `Стандартний набір 15, 14, 13, 12, 10, 8 — ще не розподілено: <b>${left.join(', ')}</b>.` : 'Стандартний набір розподілено.'}${odd.length ? ` <span class="no">Значення ${odd.join(', ')} не з набору: так можна лише з дозволу майстра.</span>` : ''}
+    ${x.human ? ` Людина: познач «+1» у двох рядках.` : ` Бонус раси «${esc(x.ra.name)}»: ${esc(x.ra.stats)}.`} Межа: людина — 20, з модифікаціями — 24, раса після еволюції — 30. Зараз межа ${x.cap}.${x.keyK ? ` Ключова характеристика класу підсвічена: від неї енергія й СК навичок.` : ''}</p>`);
+}
+
+function shSkills(c, x) {
+  const cnt = s => Object.values(c.sk).filter(v => v === s).length;
+  const allow = new Set(x.c1 ? x.c1.skills : []);
+  const rows = SKILLS.map(([n, k, w]) => {
+    const src = c.sk[n] || '', bonus = x.st[k].mod + (src ? x.pb : 0);
+    const opts = opt('', '—', src) + Object.entries(SKSRC).filter(([s]) => s !== 'р' || x.human || src === 'р').map(([s, l]) => opt(s, l, src)).join('');
+    const warn = src === 'к' && x.c1 && !allow.has(n);
+    return `<tr${src ? ' class="on"' : ''}><th scope="row">${n}${allow.has(n) ? ' <span class="pf" title="Є у списку навичок класу">к</span>' : ''}<small>${k}</small></th>
+      <td>${sel('sk.' + n, opts, `aria-label="${n}: звідки володіння"`)}${warn ? '<small class="no">не з класу</small>' : ''}</td><td class="c big">${d20(bonus, n)}</td><td class="sm wd">${w}</td></tr>`;
+  }).join('');
+  const lim = x.c1 ? x.c1.skillN : 3;
+  return ph('sh-skills', 'Навички', `Перевірка = d20 + модифікатор характеристики + Освоєння (${sgn(x.pb)}), якщо персонаж володіє навичкою, проти Складності: 10 звичайна, 15 важка, 20 дуже важка (${refA('rules-3', 'Правила 3')}). У колонці «Володіння» вкажи, звідки воно.`, `
+    <p class="sh-cnt"><span class="${cnt('д') === 2 ? 'ok' : ''}">До Стіни: ${cnt('д')} з 2</span>${x.human ? `<span class="${cnt('р') === 1 ? 'ok' : ''}">Людина: ${cnt('р')} з 1</span>` : ''}<span class="${x.c1 && cnt('к') === lim ? 'ok' : ''}">Клас: ${cnt('к')} з ${x.c1 ? lim : '—'}</span><span>Інше: ${cnt('і')}</span></p>
+    ${x.c1 ? `<p class="sub">Клас «${esc(x.c1.name)}» дає ${lim} на вибір із: ${esc(x.c1.skills.join(', '))} (позначені «к»). «Інше» — від модифікації, предмета чи рішення майстра.</p>` : '<p class="sub">Навички класу з\'являться, коли оберете клас.</p>'}
+    <div class="tw"><table class="sh-t"><thead><tr><th>Навичка</th><th>Володіння</th><th>Бонус</th><th class="wd">Для чого</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+}
+
+function shFight(c, x) {
+  if (!x.c1) return ph('sh-fight', 'Бій і ресурси', '', `<div class="sh-boxes">${box('Захист', x.def, `10 + СПР ${sgn(x.st['СПР'].mod)} + броня й моди`)}${box('Ініціатива', d20(x.st['СПР'].mod, 'ініціатива'), 'd20 + СПР')}${box('Освоєння', sgn(x.pb), 'за рангом')}</div><p class="sub">Здоров'я, енергія й СК навичок рахуються від класу: кістка здоров'я, ключова характеристика. Вони з'являться, коли оберете клас. До того персонаж — розхідник без класу.</p>${shArmor(c)}`);
+  const avg = AVG[x.die];
+  return ph('sh-fight', 'Бій і ресурси', `Усе тут рахується автоматично з рангу, класу й характеристик (${refA('rules-9', 'Правила 9')}, ${refA('classes-0-1', 'Класи 0.1')}). Поточні значення (здоров'я, енергія, кістки) міняйте під час гри.`, `
+    <div class="sh-boxes">
+      <div class="sh-box"><span>Здоров'я</span><b>${num('hp', c.hp === '' ? x.hpMax : c.hp, 0, 999, 'class="sn" aria-label="Поточне здоров\'я"')} / ${x.hpMax}</b><small>Ранг 1: максимум ${x.die} (${+x.die.slice(1)}) + СТА ${sgn(x.con)}; кожен наступний ранг: середнє ${avg} + СТА.</small></div>
+      <div class="sh-box"><span>Кістки здоров'я</span><b>${num('hd', c.hd === '' ? x.r : c.hd, 0, 10, 'class="sn" aria-label="Кістки здоров\'я"')} / ${x.r} <small>${x.die}</small></b><small>Короткий відпочинок: кидаєш їх, щоб лікуватися. Довгий: усі повертаються.</small></div>
+      <div class="sh-box"><span>Енергія (ЕН)</span><b>${num('en', c.en === '' ? x.enMax : c.en, 0, 99, 'class="sn" aria-label="Поточна енергія"')} / ${x.enMax}</b><small>2 × ранг (${2 * x.r}) + ${x.keyK} ${sgn(x.keyM)}${+c.enx ? ` + джерело ${sgn(+c.enx)}` : ''}. Навичка I рангу коштує 1 ЕН, II — 2, III — 4.</small></div>
+      ${box('Захист', x.def, `10 + СПР ${sgn(x.st['СПР'].mod)}${+c.armor ? ` + броня ${c.armor}` : ''}${+c.shield ? ` + щит ${c.shield}` : ''}${x.defMods ? ` + моди ${x.defMods}` : ''}${+c.defx ? ` + інше ${c.defx}` : ''}. Атака ворога влучає, якщо кидок ≥ Захисту.`)}
+      ${box('Ініціатива', d20(x.st['СПР'].mod, 'ініціатива'), 'd20 + СПР. Хто більше, той ходить першим.')}
+      ${box('Освоєння', sgn(x.pb), 'Додається до атак, навичок і рятівних, якими володієш. Росте на рангах 3, 5, 7, 9.')}
+      ${box('Атака зброєю', `${d20(x.st['СИЛ'].mod + x.pb, 'атака СИЛ')} / ${d20(x.st['СПР'].mod + x.pb, 'атака СПР')}`, 'd20 + СИЛ (ближній бій) або СПР (дальній, легка зброя) + Освоєння.')}
+      ${box('Іскра', `<span class="dice" data-d="${SPARK(x.r)}">${SPARK(x.r)}</span>`, 'Магічний удар без енергії: 1d10 на рангах 1–4, 2d10 на 5–8, 3d10 на 9–10.')}
+      ${box('СК навичок', 8 + x.pb + x.keyM, `8 + Освоєння ${sgn(x.pb)} + ${x.keyK} ${sgn(x.keyM)}. Стільки має перекинути ціль твоєї навички.`)}
+      ${box('Найвищий ранг навичок', SKR(x.r), 'Навичку вищого рангу з фрагмента можна вжити за +2 ЕН і рятівний СТА зі СК 12.')}
+      ${box('Класові слоти', `${x.used} / ${x.slotCap}`, 'Під навички з фрагментів. Тілесні моди слотів не займають.')}
+      <div class="sh-box"><span>Швидкість</span><b>${num('spd', c.spd, 0, 60, 'class="sn" aria-label="Швидкість, м"')} м</b><small>Рух за хід. У людини 9 м.</small></div>
+    </div>
+    ${shArmor(c)}
+    <p class="sh-rest"><button class="btn sm" type="button" data-act="short">Короткий відпочинок</button><button class="btn sm" type="button" data-act="long">Довгий відпочинок</button><span class="sub">Короткий (1 год): половина енергії, кістки здоров'я на лікування. Довгий (8 год): усе повністю.</span></p>`);
+}
+const shArmor = c => `<div class="sh-grid g4">${fld('Броня', num('armor', c.armor, 0, 20), '+ до Захисту')}${fld('Щит', num('shield', c.shield, 0, 5), '+ до Захисту')}${fld('Захист: інше', num('defx', c.defx, -5, 20), 'риса класу, предмет')}${fld('Енергія: джерело', num('enx', c.enx, 0, 20), 'наприклад +2 у Стихійного мага')}${fld("Здоров'я: інше", num('hpx', c.hpx, -50, 200), 'предмет, рішення майстра')}</div>`;
+
+function shClass(c, x) {
+  if (!x.c1) return ph('sh-class', 'Клас', '', `<p>Класу ще немає. Кожна людина в Стіні має особистий список класів: Система складає його з того, як людина поводилася. Майстер пропонує три класи після сесії 0, а обираєш ти на першому терміналі, без кидка (${refA('rules-7-1', 'Правила 7.1')}).</p><p>Подивитися всі класи: ${refA('classes-1', 'Класи, розділ 1')} або <a href="#class-list">каталог класів</a>.</p>`);
+  const own = uniq(x.CL.own), foreign = uniq(x.CL.foreign);
+  const rows = x.c1.ranks.map(([n, h]) => `<tr class="${n <= x.r ? 'got' : n === x.r + 1 ? 'next' : ''}"><td class="c">${n}</td><td>${h}</td><td class="c sm">${n <= x.r ? 'є' : n === x.r + 1 ? 'наступна' : ''}</td></tr>`).join('');
+  const f2 = x.c2 ? x.c2.feats.map(([n, h]) => { const got = n === 0 || n <= x.r; return `<tr class="${got ? 'got' : (n > x.r && !x.c2.feats.some(f => f[0] > x.r && f[0] < n)) ? 'next' : ''}"><td class="c">${n === 0 ? 'Перехід' : n}</td><td>${h.replace(/^<strong>(?:Перехід|\d+)\s*—\s*/, '<strong>')}</td><td class="c sm">${got ? 'є' : ''}</td></tr>`; }).join('') : '';
+  return ph('sh-class', `Клас: ${esc(x.c1.name)}${x.c2 ? ' → ' + esc(x.c2.name) : ''}`, `Клас дає кістку здоров'я, рятівні, навички, класову рису на кожному ранзі, класові слоти й напрям. ${refA(x.c1.id, 'Повна картка')}${x.c2 ? ' · ' + refA(x.c2.id, 'картка ' + x.c2.name) : ''}`, `
+    <ul class="sh-kv"><li><b>Класовий предмет</b> ${esc(x.c1.item)}</li><li><b>Броня</b> ${esc(x.c1.armor)} · <b>зброя</b> ${esc(x.c1.weapons)}</li>
+    <li><b>Напрям</b> ${esc(x.c1.dir)}. <span class="ok">Свої:</span> ${esc(own.join(', ') || '—')}. <span class="no">Чужі:</span> ${esc(foreign.join(', ') || '—')}.</li></ul>
+    <p class="sub">Свої категорії: шанс вбудови +10%, на парних рангах можна навчитися (підняти класову навичку свого напряму на ранг). Чужі: шанс −10%, спотворення +5%, класова навичка займає два слоти й не росте (${refA('rules-7-5', 'Правила 7.5')}).</p>
+    ${x.CL.res.map(r => `<p class="rz"><b>Резонанс ${esc(r[0])}.</b> ${r[1]}</p>`).join('')}
+    <h3 class="rh">Риси I тиру за рангами</h3><div class="tw"><table class="sh-t sh-r"><tbody>${rows}</tbody></table></div>
+    ${x.c2 ? `<h3 class="rh">Риси II тиру: ${esc(x.c2.name)}</h3><div class="tw"><table class="sh-t sh-r"><tbody>${f2}</tbody></table></div><p class="sub">Усі риси I тиру лишаються й далі ростуть з рангом. Якщо перехід стався пізно, пропущені риси II тиру видаються одразу (${refA('classes-0-3', 'Класи 0.3')}).</p>` : ''}`);
+}
+
+function shRace(c, x) {
+  return ph('sh-race', `Раса: ${esc(x.ra.name)}`, `Раса дає бонуси характеристик, риси, слабкість і базову людяність. ${x.human ? 'Усі починають людьми; інші раси відкриває еволюція.' : `Після еволюції модифікації стали расовими й більше не важать для людяності.`} ${refA('rules-8', 'Правила 8')}`, `${x.ra.html.replace(/^<div class="ra">/, '<div class="ra sh-ra">')}`);
+}
+
+function shHum(c, x) {
+  const h = Math.max(0, Math.min(100, +c.hum || 0));
+  return ph('sh-hum', 'Людяність', `Ціна сили. Кожна чужа частина тіла забирає трохи тебе. Модифікації знімають людяність за рідкістю фрагмента; на 50% звичайні термінали зупиняються, і відкривається еволюція (${refA('rules-5', 'Правила 5')}).`, `
+    <div class="sh-hum"><span class="sh-num"><button class="btn sm" type="button" data-act="hum" data-v="-1">−1</button>${num('hum', c.hum, 0, 100, 'class="sn big" aria-label="Людяність, %"')}<b>%</b><button class="btn sm" type="button" data-act="hum" data-v="1">+1</button></span>
+    <div><b class="${x.hz[2]}">${x.hz[0]}</b> — ${x.hz[1]}</div></div>
+    <div class="hbar" role="img" aria-label="Людяність ${h}%"><i style="left:${h}%"></i><span style="left:50%">50</span><span style="left:75%">75</span></div>
+    <ul class="sh-kv"><li><b>Норма раси</b> ${x.baseHum}%: до неї людяність повертає еволюція й фрагменти розумних істот.</li>
+    ${h < 25 ? '<li class="no"><b>Нижче 25.</b> Кожне падіння нижче 25 і смерть із такою людяністю знімають ще й духовний ресурс (Правила 10.2).</li>' : ''}</ul>
+    <details data-d="humhow"${SHOPEN.has('humhow') ? ' open' : ''}><summary>Як людяність падає й повертається</summary><ul class="lst2">
+      <li><b>Падає:</b> модифікації з фрагментів (за рідкістю: звичайний 1d4, незвичайний 1d6, рідкісний 1d10, епічний 2d8, легендарний 3d8, міфічний 4d10), спотворення, деякі аномалії, магія хаосу й пустоти, смерть і воскресіння.</li>
+      <li><b>Дешевше:</b> фрагмент категорії твоєї раси — 0. Якщо вже є 2 моди цієї категорії — наполовину. Спорідненість раси — ще −2. Ідеальна вбудова — 0.</li>
+      <li><b>Повертається:</b> еволюція ставить норму нової раси; фрагменти розумних істот +1d10 (не вище норми); мирне життя в Місті +1 за тиждень (не вище 75).</li></ul></details>`);
+}
+
+function shNext(c, x) {
+  const out = [];
+  // ранг
+  if (x.r < 10) {
+    const n = x.r + 1, li = [];
+    if (x.c1) li.push(`Здоров'я +${AVG[x.die] + x.con}: середнє ${x.die} (${AVG[x.die]}) + СТА ${sgn(x.con)}.`, 'Енергія +2.');
+    if (PB(n) > x.pb) li.push(`Освоєння ${sgn(x.pb)} → ${sgn(PB(n))}: усі володіння, атаки й СК навичок +1.`);
+    if (SKR(n) !== SKR(x.r)) li.push(`Найвищий ранг навичок з фрагментів: ${SKR(x.r)} → ${SKR(n)}.`);
+    if (SPARK(n) !== SPARK(x.r)) li.push(`Іскра: ${SPARK(x.r)} → ${SPARK(n)}.`);
+    const row = x.c1 && x.c1.ranks.find(rr => rr[0] === n);
+    if (row) li.push(`<b>Риса «${esc(x.c1.name)}», ранг ${n}:</b> ${row[1]}`);
+    const f2 = x.c2 && x.c2.feats.find(ff => ff[0] === n);
+    if (f2) li.push(`<b>Риса «${esc(x.c2.name)}»:</b> ${f2[1]}`);
+    if (n % 2 === 0 && x.c1) li.push('Навчання: можна підняти одну класову навичку свого напряму на один ранг навички.');
+    if (n === 3 && !x.c2) li.push('Відкривається перехід у клас II тиру.');
+    if (n === 6) li.push('Відкриваються класи III тиру (будуть у наступній версії правил).');
+    if (!x.c1) li.push('Поки класу немає, ранг майже нічого не дає: здоров\'я, енергію й риси приносить клас.');
+    out.push(`<h3 class="rh">Ранг ${n}</h3><ul class="sh-li">${li.map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="sub">Ранг підвищує майстер за віхи: уперше спуститися на новий значущий поверх (1-й, 3-й, 5-й з міазмами, 7-й, 10-й…), пережити загрозу, вищу за силу групи, завершити велику особисту чи сюжетну лінію. Орієнтир: ранги 1–3 — поверхи 0–3, 4–6 — поверхи 4–10, 7–10 — 10–20 і глибше.</p>
+      <p><button class="btn sm" type="button" data-act="rank" data-v="1">Майстер дав ранг ${n}: записати</button></p>`);
+  } else out.push('<h3 class="rh">Ранг 10</h3><p>Найвищий ранг. Далі ростуть лише модифікації, класи й еволюції.</p>');
+  // клас
+  if (!x.c1) out.push(`<h3 class="rh">Клас</h3><p>Спершу клас: його обирають на першому терміналі зі списку, який майстер складе після сесії 0.</p>`);
+  else if (!x.c2) {
+    const br = of(['class']).filter(k => k.tierN === 2 && k.base === x.c1.name);
+    const bagHit = key => c.bag.map(b => ENT.get(b.f)).filter(fr => fr && ctoks(fr.cat).some(t => ctoks(key).includes(t))).map(fr => fr.name);
+    out.push(`<h3 class="rh">Клас II тиру</h3><ul class="sh-chk">${yes(x.r >= 3, `Ранг 3 або вище (зараз ${x.r})`)}<li><b>•</b> Ключ із фрагментів: потрібні категорії вказані біля кожної гілки. Під час переходу фрагменти витрачаються.</li><li><b>•</b> Сумісний термінал (ідеальна чи покращена сумісність із категорією ключа) або термінал-корректор.</li></ul>
+      <ul class="sh-li">${br.map(k => { const hit = bagHit(k.key); return `<li>${refA(k.id, esc(k.name))} — ключ: ${esc(k.key)}.${hit.length ? ` <span class="ok">У рюкзаку можуть підійти: ${esc(hit.join(', '))}.</span>` : ''}</li>`; }).join('')}</ul>
+      <p class="sub">Кидок d100: 75% + сумісність, спотворення 10%, летального збою немає. Людяність не знімається (крім ключів, де сказано інакше). Невдача — ключ згорів. Коли перехід вдався, оберіть клас у полі «Клас II тиру» вгорі (${refA('rules-7-4', 'Правила 7.4')}).</p>`);
+  } else out.push(`<h3 class="rh">Клас III тиру</h3><p>${x.r >= 6 ? 'Ранг уже дозволяє, але класи III тиру будуть у наступній версії правил.' : `Відкриваються з рангу 6 (зараз ${x.r}). Їх опишуть у наступній версії правил.`}</p>`);
+  // еволюція
+  const dom = x.genome.filter(g => g.n >= 3), top = x.genome[0];
+  const avail = x.evo.filter(e => e.best.n >= 3), near = x.evo.filter(e => e.best.n === 2);
+  const lowOk = +c.hum <= 50 || c.korr;
+  out.push(`<h3 class="rh">Еволюція в нову расу</h3><ul class="sh-chk">
+    ${yes(lowOk, `Людяність 50% або нижче (зараз ${c.hum}%)${c.korr ? ' — корректор може раз на 30 днів і без планки' : ''}`)}
+    ${yes(dom.length > 0, dom.length ? `Домінантний геном: ${dom.map(g => `${esc(g.k)} (${g.n})`).join(', ')}` : `Домінантний геном: 3 моди однієї категорії. ${top ? `Найближче: ${esc(top.k)} — ${top.n} з 3` : 'Модів ще немає'}`)}
+    <li><b>•</b> Термінал-корректор: у Місті, в Обсерваторії, у лісі на 10-му поверсі, рідко деінде.</li></ul>
+    <p>Шанс: 90% − 10% × КЗ (${+c.kz || 0}) = <b>${Math.max(0, 90 - 10 * (+c.kz || 0))}%</b>, ще +10%, якщо раса з напряму твого класу. Спотворення 10%, летального збою немає. Невдача: людяність −1d10, і персонаж стає бедствием.${x.evo.some(e => e.best.n >= 3 && e.ch > 95) ? ' Якщо сума понад 95%: у вбудові Система більше 95% не дає, чи діє це для еволюції, вирішує майстер.' : ''}</p>
+    ${avail.length ? `<p><b>Відкриті раси за геномом:</b></p><ul class="sh-li">${avail.map(e => `<li>${refA(e.x.id, esc(e.x.name))} — ${esc(cap1(e.best.it))} (${e.best.n}), шанс ${e.ch}%${e.dir ? ' (напрям класу +10%)' : ''}, норма людяності ${esc(e.x.base)}</li>`).join('')}</ul>` : ''}
+    ${near.length ? `<p class="sub"><b>Ще один мод — і відкриються:</b> ${near.map(e => `${refA(e.x.id, esc(e.x.name))} (${esc(cap1(e.best.it))})`).join(', ')}.</p>` : ''}
+    <p class="sub">Що дає еволюція: нова раса; моди стають расовими — слоти звільняються, людяність за них більше не рахується, однакові бонуси зливаються; людяність стає нормою нової раси; Система пропонує класи під нову расу; КЗ +1 (${refA('rules-8', 'Правила 8')}).</p>
+    <div class="sh-evo"><select id="shevo" aria-label="Раса для еволюції">${(avail.length ? `<optgroup label="Відкриті за геномом">${avail.map(e => opt(e.x.id, e.x.name, '')).join('')}</optgroup>` : '') + `<optgroup label="Усі раси">${of(['race']).filter(r => r.id !== HUMAN && r.id !== x.ra.id).map(r => opt(r.id, r.name, '')).join('')}</optgroup>`}</select>
+      <button class="btn sm" type="button" data-act="evo">Еволюція вдалася</button><button class="btn sm dng" type="button" data-act="evofail">Не вдалася: −1d10</button></div>`);
+  // статус
+  const st = c.status;
+  const sl = [];
+  if (st === 'розхідник') sl.push(`Прохідник: убити 10 різних видів монстрів Стіни — <b>${x.kills} з 10</b>. Літуни не рахуються; вид, убитий групою, рахується всім. Список — у панелі «Полювання».`, `Юстиціар (інша гілка): 10 різних видів літунів — <b>${x.flyK} з 10</b>.`);
+  if (st === 'прохідник') sl.push(`Десятина: днів без полювання — <b>${+c.days || 0}</b>. ${daysTxt(+c.days || 0, false)}`, `Юстиціар: 10 різних видів літунів — <b>${x.flyK} з 10</b>.`, c.smot ? 'Корректор: перемогти Далахана й не стати на його місце.' : 'Смотритель: перемогти Вершника Івенту й не стати ним (потрібен ДР 50+).');
+  if (st === 'юстиціар') sl.push(`Десятина юстиціара: днів без літуна — <b>${+c.days || 0}</b>. ${daysTxt(+c.days || 0, true)}`, 'Не сходити з поверхні Стіни довше ніж на 10 днів.');
+  if (st === 'мирний') sl.push('Повернутися в прохідники: убити 20 + 1d10 різних видів (майстер кидає таємно). Або піти в юстиціари: 10 видів літунів.');
+  out.push(`<h3 class="rh">Статус</h3><ul class="sh-li">${sl.map(t => `<li>${t}</li>`).join('')}</ul>`);
+  // слоти
+  if (x.c1) out.push(`<h3 class="rh">Класові слоти</h3><p>Зайнято ${x.used} з ${x.slotCap}${x.used > x.slotCap ? ' — <span class="no">більше, ніж дозволяє тир</span>' : `, вільно ${x.slotCap - x.used}`}. Тілесні моди слотів не займають, їх обмежує лише людяність. ${x.tier === 1 ? 'Клас II тиру дасть 6 слотів.' : ''} Після еволюції всі навички з фрагментів стають расовими, і слоти звільняються.</p>`);
+  return ph('sh-next', 'Що далі', 'Що дасть наступне покращення і що для нього потрібно. Лист рахує це з того, що вже записано.', out.join(''));
+}
+const daysTxt = (d, j) => d >= 11 ? `<span class="no">Мітка дезертира: щодня рятівний СТА зі СК ${d}${j ? ' з перешкодою' : ''}; провали накопичуються. Убий ${j ? 'літуна' : 'монстра Стіни'}, щоб зняти.</span>` : d >= 8 ? 'Поклик Стіни: сни, де тонеш у Стіні; довгий відпочинок дає лише половину енергії.' : d >= 5 ? 'Система тимчасово показує тебе «мирним» і не дає нових квестів.' : `Усе гаразд: раз на 10 днів треба вбити ${j ? 'літуна' : 'монстра всередині Стіни'}.`;
+
+function humRule(c, x, d) {
+  const dice = (RARB[d.rar] || RARB['звичайний'])[1];
+  if (d.res === 'ідеально') return { zero: true, dice, why: 'ідеальна вбудова — людяність не знімається' };
+  const keys = catKeys(d.cat);
+  if (keys.some(k => x.ownRace(k))) return { zero: true, dice, why: 'категорія твоєї раси — 0 людяності' };
+  const have = Math.max(0, ...keys.map(k => (x.genome.find(g => g.k === k) || {}).n || 0)) - (d.edit >= 0 ? 1 : 0);
+  const half = have >= 2, aff = keys.some(k => x.affRace(k));
+  return { dice, half, aff, why: [`${dice} за рідкість «${d.rar}»`, half ? `наполовину: уже є ${have} моди цієї категорії` : '', aff ? 'спорідненість раси −2' : '', d.res === 'спотворення' ? 'спотворення — повна втрата' : ''].filter(Boolean).join(', ') };
+}
+
+function shMods(c, x) {
+  const d = addState();
+  const rows = x.mods.map(({ m, dir, slots }, i) => {
+    const fr = ENT.get(m.f);
+    const tags = [m.racial ? '<span class="tg2">расова</span>' : '', m.ether ? '<span class="tg2 e">ефірна</span>' : '', m.res === 'спотворення' ? '<span class="tg2 w">спотворення</span>' : '', dir === 'own' ? '<span class="ok sm">свої</span>' : dir === 'foreign' ? '<span class="no sm">чужі</span>' : ''].join(' ');
+    const bon = [m.st && +m.sn ? `${m.st} ${sgn(+m.sn)}` : '', +m.def ? `Захист ${sgn(+m.def)}` : '', +m.hp ? `здоров'я ${sgn(+m.hp)}` : ''].filter(Boolean).join(', ');
+    return `<tr><td class="c">${i + 1}</td><td><b>${fr ? refA(fr.id, esc(m.name || fr.name)) : esc(m.name || 'Без назви')}</b> ${tags}<small>${esc(m.eff || '')}</small></td>
+      <td class="sm">${esc(m.cat || '—')}<br>${esc(m.rar || '')}</td><td class="c"><span class="ct ${m.type === 'класова' ? 'ct-k' : 'ct-t'}" title="${esc(m.type)}">${m.type === 'класова' ? 'К' : 'Т'}</span></td>
+      <td class="sm">${bon || '—'}</td><td class="c">${m.hum === '' || m.hum == null ? '—' : +m.hum ? '−' + m.hum : '0'}</td><td class="c">${slots || '—'}</td>
+      <td class="c nw"><button class="lnk" type="button" data-act="editmod" data-v="${i}" title="Змінити">✎</button> <button class="lnk no" type="button" data-act="delmod" data-v="${i}" title="Видалити">×</button></td></tr>`;
+  }).join('');
+  const hr = humRule(c, x, d);
+  const fr = ENT.get(d.f);
+  const fopts = opt('', '— свій мод, без фрагмента з каталогу —', d.f) + [...new Set(of(['fragment']).filter(visible).map(e => e.rarity ? rarN(e.rarity) : 'звичайний'))].sort((a, b) => RARS.indexOf(a) - RARS.indexOf(b)).map(r => `<optgroup label="${cap1(r)}">${of(['fragment']).filter(visible).filter(e => rarN(e.rarity || '') === r).sort((a, b) => a.name.localeCompare(b.name, 'uk')).map(e => opt(e.id, `${e.name} — ${e.cat || ''}`, d.f)).join('')}</optgroup>`).join('');
+  const vopts = fr && fr.vars ? fr.vars.map((v, i) => opt(i, `${v.g.join(' · ')}: ${plain(v.h).replace(/\s+/g, ' ').trim().slice(0, 70)}…`, d.v)).join('') : '';
+  const aopt = (k, list, v) => `<select data-a="${k}">${list.map(o => Array.isArray(o) ? opt(o[0], o[1], v) : opt(o, o, v)).join('')}</select>`;
+  const ai = (k, v, attrs = '') => `<input data-a="${k}" value="${esc(v ?? '')}" ${attrs}>`;
+  const terms = of(['terminal']).filter(visible).sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  const form = `<details class="sh-add" data-d="add"${SHOPEN.has('add') ? ' open' : ''}><summary>${d.edit >= 0 ? `Змінити модифікацію №${d.edit + 1}` : '+ Додати модифікацію'}</summary>
+    <p class="sub">Оберіть фрагмент: назва, категорія, рідкість і ефект підставляться самі. Шанс і варіанти терміналу зручно порахувати у ${'<a href="#embed">Вбудові</a>'}, звідти кнопка «Записати в лист» відкриє цю форму вже заповненою.</p>
+    <div class="sh-grid">
+      ${fld('Фрагмент', `<select data-a="f">${fopts}</select>`, '', 'w2')}
+      ${vopts ? fld('Варіант (родина терміналу)', `<select data-a="v">${vopts}</select>`, 'Термінал пропонує варіант своєї родини (Резонанс 1).', 'w2') : ''}
+      ${fld('Назва модифікації', ai('name', d.name))}
+      ${fld('Категорія', ai('cat', d.cat, 'list="shcats"'), 'Від неї геном і «свої/чужі».')}
+      ${fld('Рідкість', aopt('rar', RARS, d.rar))}
+      ${fld('Тип', aopt('type', [['тілесна', 'тілесна (Т): тіло, без слота'], ['класова', 'класова (К): навичка, займає слот']], d.type))}
+      ${fld('Що дає', `<textarea data-a="eff" rows="2">${esc(d.eff)}</textarea>`, '', 'w2')}
+      ${fld('Бонус характеристики', `<span class="sh-pair">${aopt('st', [['', '—'], ...STATS.map(s => [s[0], s[0]])], d.st)}<input type="number" data-a="sn" value="${esc(d.sn)}" min="-5" max="5" aria-label="Скільки"></span>`, 'Додається до колонки «Моди».')}
+      ${fld('Бонус Захисту', `<input type="number" data-a="def" value="${esc(d.def)}" min="-5" max="10">`)}
+      ${fld("Бонус здоров'я", `<input type="number" data-a="hp" value="${esc(d.hp)}" min="-50" max="100">`)}
+      ${fld('Термінал', `<select data-a="term">${opt('', '—', d.term)}${terms.map(t => opt(t.id, t.name, d.term)).join('')}</select>`)}
+      ${fld('Результат d100', aopt('res', ['ідеально', 'успіх', 'спотворення'], d.res), 'Невдача й летальний збій мод не дають.')}
+      ${fld('Втрата людяності', `<span class="sh-pair"><input type="number" data-a="hum" value="${esc(d.hum)}" min="0" max="60" aria-label="Втрата людяності">${hr.zero ? '' : '<button class="btn sm" type="button" data-act="rollhum">Кинути</button>'}</span>`, hr.zero ? `0: ${hr.why}.` : `Кидок: ${hr.why}.`)}
+      <div class="sf w2"><span>Позначки</span><div class="sh-cbs">
+        <label class="sh-cb"><input type="checkbox" data-a="apply"${d.apply ? ' checked' : ''}${d.edit >= 0 ? ' disabled' : ''}> списати людяність зараз</label>
+        <label class="sh-cb"><input type="checkbox" data-a="floor"${d.floor ? ' checked' : ''}> звичайний термінал: не нижче 50</label>
+        <label class="sh-cb"><input type="checkbox" data-a="ether"${d.ether ? ' checked' : ''}> ефірна (у душі)</label>
+        <label class="sh-cb"><input type="checkbox" data-a="racial"${d.racial ? ' checked' : ''}> уже расова</label></div>
+        <small>Іонітські й заборонені термінали нижню планку ігнорують. Ефірну модифікацію не стирає еволюція, а одна переживає смерть.</small></div>
+    </div>
+    <p><button class="btn pri sm" type="button" data-act="addmod">${d.edit >= 0 ? 'Зберегти зміни' : 'Додати в лист'}</button> <button class="btn sm" type="button" data-act="clradd">Очистити форму</button></p>
+    <datalist id="shcats">${uniq(of(['fragment']).map(e => e.cat)).map(v => `<option value="${esc(v)}">`).join('')}</datalist></details>`;
+  const gen = x.genome.length ? `<div class="tw"><table class="sh-t"><thead><tr><th>Категорія</th><th>Модів</th><th>Наступний мод цієї категорії</th><th>Клас</th></tr></thead><tbody>${x.genome.map(g => {
+    const zero = x.ownRace(g.k), half = g.n >= 2, aff = x.affRace(g.k);
+    const dir = x.c1 ? (listHit(x.CL.own, g.k) ? '<span class="ok">свої: Ш +10%</span>' : listHit(x.CL.foreign, g.k) ? '<span class="no">чужі: Ш −10%</span>' : 'нейтрально') : '—';
+    return `<tr${g.n >= 3 ? ' class="got"' : ''}><td>${esc(cap1(g.k))}${g.n >= 3 ? ' <b class="ok">домінантний</b>' : ''}</td><td class="c">${g.n}${g.n < 3 ? ' з 3' : ''}</td><td class="sm">${zero ? '0 людяності (раса)' : half ? 'половина людяності' : 'повна втрата'}${aff ? ', −2 спорідненість' : ''}; шанс +${Math.min(15, 5 * g.n)}% за наявні моди</td><td class="sm">${dir}</td></tr>`;
+  }).join('')}</tbody></table></div>` : '<p class="sub">Модів після останньої еволюції ще немає.</p>';
+  const totH = c.mods.filter(m => !m.racial).reduce((a, m) => a + (+m.hum || 0), 0);
+  return ph('sh-mods', 'Модифікації', `Усе, що вбудовано з фрагментів. Тілесна (Т) змінює тіло й слотів не займає; класова (К) — навичка за енергію, займає класовий слот (чужа категорія — два). Бонуси модів самі додаються до характеристик, Захисту й здоров'я (${refA('rules-6', 'Правила 6')}).`, `
+    ${c.mods.length ? `<div class="tw"><table class="sh-t sh-m"><thead><tr><th>№</th><th>Модифікація</th><th>Категорія</th><th>Тип</th><th>Бонус</th><th>Людяність</th><th>Слоти</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sub">Модів: ${c.mods.length} (расових ${c.mods.filter(m => m.racial).length}). Класові слоти: ${x.used} з ${x.slotCap || '—'}. Людяність, знята модами після останньої еволюції: ${totH}.</p>` : '<p>Модифікацій ще немає. Розхідник сам не вбудовує: потрібен статус прохідника або прохідник, який активує термінал.</p>'}
+    ${form}
+    <h3 class="rh">Геном</h3><p class="sub">Моди після останньої еволюції за категоріями. 3 моди однієї категорії — домінантний геном, він відкриває раси для еволюції. Що більше модів категорії, то легше наступний: +5% шансу за кожен (до +15%) і половина людяності з третього.</p>${gen}`);
+}
+
+function shBag(c) {
+  const items = c.bag.map((b, i) => { const fr = ENT.get(b.f); return fr ? `<li>${refA(fr.id, esc(fr.name))} <small>${esc(fr.cat || '')}, ${esc(fr.rarity || '')}</small><span class="nw"><button class="btn sm" type="button" data-act="bagemb" data-v="${i}">Вбудувати</button> <button class="btn sm" type="button" data-act="bagcalc" data-v="${i}">Порахувати шанс</button> <button class="lnk no" type="button" data-act="bagdel" data-v="${i}" title="Прибрати">×</button></span></li>` : ''; }).join('');
+  const fopts = opt('', '— оберіть фрагмент —', '') + of(['fragment']).filter(visible).sort((a, b) => a.name.localeCompare(b.name, 'uk')).map(e => opt(e.id, `${e.name} — ${e.cat || ''}, ${e.rarity || ''}`, '')).join('');
+  return ph('sh-bag', 'Рюкзак: фрагменти', 'Фрагменти, які ще не вбудовані: для модифікацій і для ключа класу II тиру. Фрагмент не псується, його береже Система; псуються лише матеріали тіла за добу (Правила 6.1).', `
+    ${items ? `<ul class="sh-bag">${items}</ul>` : '<p class="sub">Порожньо.</p>'}
+    <div class="sh-evo"><select id="shbagf" aria-label="Фрагмент у рюкзак">${fopts}</select><button class="btn sm" type="button" data-act="bagadd">Покласти</button></div>`);
+}
+
+function shSoul(c) {
+  const sw = Math.max(0, Math.min(6, +c.sw || 0)), ex = Math.max(0, Math.min(6, +c.exh || 0)), rad = +c.rad || 0;
+  const dr = +c.dr;
+  const drTxt = dr >= 90 ? 'Міцна душа: перевага на рятівні проти ілюзій і контролю розуму.' : dr >= 50 ? 'Звичайна душа. Доступні службові статуси; після смерті — переродження у своєму секторі.' : dr >= 1 ? 'Слабка душа: перешкода на рятівні проти контролю розуму; після смерті — сусідній сектор.' : 'Душі прохідника немає: після смерті Стіна відродить монстром.';
+  return ph('sh-soul', 'Душа й стан', `Людяність — це тіло й розум, а духовний ресурс (ДР) — душа. Гравець дізнається ДР лише запитом на терміналі, доти його веде майстер (${refA('rules-10-2', 'Правила 10.2')}).`, `
+    <div class="sh-grid">
+      ${fld('Духовний ресурс, %', num('dr', c.dr, 0, 150), c.drk ? esc(drTxt) : 'Таємне число: на старті 100% у тих, хто прийшов із Землі.')}
+      <div class="sf"><span>&nbsp;</span>${chk('drk', c.drk, 'гравець уже знає свій ДР')}</div>
+      ${fld('Рани душі (0–6)', num('sw', c.sw, 0, 6), SOULW.slice(1, sw + 1).map((t, i) => `${i + 1}: ${t}`).join(' ') || SOULW[0])}
+      ${fld('Виснаження (0–6)', num('exh', c.exh, 0, 6), EXH.slice(1, ex + 1).map((t, i) => `${i + 1}: ${t}`).join(' ') || EXH[0])}
+      ${fld('Радіація', num('rad', c.rad, 0, 30), rad >= 25 ? '<span class="no">25 — смерть.</span>' : rad >= 10 ? "Щодня −1d6 максимального здоров'я; від 5 — перешкода на кидки СТА." : rad >= 5 ? 'Перешкода на кидки СТА.' : 'Накопичується. 5 — перешкода на СТА, 10 — втрата здоров\'я щодня, 25 — смерть. Магія не лікує.')}
+      ${fld('Стани', txa('cond', c.cond, 2), 'Отруєний, наляканий, кровотеча, горіння… (Правила 9.5)')}
+    </div>
+    <p class="sub">Рани душі лікує довгий відпочинок у безпечній зоні (−1), навички й зілля з тіл духів та ангелоїдів. Смерть їх не лікує (${refA('rules-10-3', 'Правила 10.3')}).</p>`);
+}
+
+function shHunt(c, x) {
+  const chips = c.kills.map((k, i) => `<li class="${k.fly ? 'fly' : ''}"><span>${esc(k.n)}</span><button class="lnk" type="button" data-act="killfly" data-v="${i}" title="Літун: рахується для юстиціара, не для прохідника">${k.fly ? 'літун' : 'монстр'}</button><button class="lnk no" type="button" data-act="killdel" data-v="${i}" title="Прибрати">×</button></li>`).join('');
+  const names = uniq(of(['monster', 'creature']).filter(visible).map(e => e.name));
+  return ph('sh-hunt', 'Полювання й десятина', `Система веде список убитих видів і лічильник днів без полювання. Від них залежать статуси (${refA('rules-10-5', 'Правила 10.5')}).`, `
+    <p class="sh-cnt"><span class="${x.kills >= 10 ? 'ok' : ''}">Видів монстрів: ${x.kills}</span><span class="${x.flyK >= 10 ? 'ok' : ''}">Видів літунів: ${x.flyK}</span></p>
+    ${chips ? `<ul class="sh-kills">${chips}</ul>` : '<p class="sub">Ще нікого.</p>'}
+    <div class="sh-evo"><input id="shkill" list="shmon" placeholder="Вид, наприклад «Слайм»" aria-label="Убитий вид"><button class="btn sm" type="button" data-act="killadd">Додати вид</button></div>
+    <datalist id="shmon">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="sh-grid">${fld('Днів без полювання', num('days', c.days, 0, 60), daysTxt(+c.days || 0, c.status === 'юстиціар'))}</div>`);
+}
+
+function shGear(c, x) {
+  return ph('sh-gear', 'Спорядження й нотатки', '', `<div class="sh-grid">
+    ${x.c1 ? `<div class="sf w2"><span>Класовий предмет</span><p>${esc(x.c1.item)} <small class="sub">— Система видає разом із класом, звичайної рідкості.</small></p></div>` : ''}
+    ${fld('Спорядження', txa('gear', c.gear, 4), 'Зброя, броня, зілля, матеріали тіл для крафту.', 'w2')}
+    ${fld('Нотатки', txa('notes', c.notes, 4), 'Квести, борги, НПС, підказки майстра.', 'w2')}</div>`);
+}
+
+function shHtml(c) {
+  const x = chCalc(c);
+  return `${shBar(c)}${shGuide(c, x)}<div class="sh-cols"><div>${shWho(c, x)}${shStats(c, x)}${shSkills(c, x)}${shFight(c, x)}${shClass(c, x)}${shRace(c, x)}</div><div>${shHum(c, x)}${shNext(c, x)}${shMods(c, x)}${shBag(c)}${shSoul(c)}${shHunt(c, x)}${shGear(c, x)}</div></div>`;
+}
+const shEmpty = () => `<section class="panel"><h2>Лист персонажа</h2>
+  <p>Тут можна створити персонажа й вести його всю гру: характеристики, навички, клас і расу, модифікації з фрагментів, людяність і душу. Лист сам рахує бонуси, здоров'я, енергію й Захист і пояснює кожне число. Окремий блок «Що далі» показує, що дасть наступний ранг, коли відкриється клас II тиру й що потрібно для еволюції.</p>
+  <p>Лист зберігається в цьому браузері. Можна вести кількох персонажів і переносити їх на інший пристрій.</p>
+  <p><button class="btn pri" type="button" data-act="new">Створити персонажа</button></p>
+  <details data-d="io0"><summary>Додати з тексту (перенесений лист)</summary><textarea id="shjson" rows="3" spellcheck="false"></textarea><p><button class="btn sm" type="button" data-act="import">Додати з тексту</button></p></details></section>`;
+
+function shDraw() {
+  const box = $('#sh');
+  if (!box) return;
+  const c = curCh();
+  if (c && CH.cur !== c.id) { CH.cur = c.id; saveCH(); }
+  box.innerHTML = c ? shHtml(c) : shEmpty();
+  enhance(box);
+  const key = shFocus;
+  if (key) {
+    const [t, k, v] = key.split('|');
+    const el = t === 's' ? $$(`[data-s]`, box).find(e => e.dataset.s === k && (!v || e.value === v)) : t === 'a' ? $$('[data-a]', box).find(e => e.dataset.a === k) : document.getElementById(k);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+let shTimer = null;
+const shLater = () => { clearTimeout(shTimer); shTimer = setTimeout(shDraw, 0); };
+function setPath(o, path, v) { const ks = path.split('.'); let t = o; for (const k of ks.slice(0, -1)) t = t[k] = t[k] && typeof t[k] === 'object' ? t[k] : {}; t[ks[ks.length - 1]] = v; }
+view.addEventListener('focusin', ev => {
+  if (mode !== 'sheet') return;
+  const t = ev.target;
+  shFocus = t.dataset.s ? `s|${t.dataset.s}|${t.type === 'checkbox' ? t.value : ''}` : t.dataset.a ? `a|${t.dataset.a}` : t.id ? `id|${t.id}` : null;
+});
+view.addEventListener('toggle', ev => { const d = ev.target; if (mode === 'sheet' && d.dataset && d.dataset.d) { if (d.open) SHOPEN.add(d.dataset.d); else SHOPEN.delete(d.dataset.d); } }, true);
+view.addEventListener('change', ev => {
+  if (mode !== 'sheet') return;
+  const t = ev.target, c = curCh();
+  if (t.id === 'shpick') { CH.cur = t.value; saveCH(); S.shAdd = null; return shLater(); }
+  if (!c) return;
+  if (t.dataset.s) {
+    const k = t.dataset.s;
+    if (k === 'hpick') { let a = (c.hpick || []).filter(s => s !== t.value); if (t.checked) a = [...a, t.value].slice(-2); c.hpick = a; }
+    else setPath(c, k, t.type === 'checkbox' ? t.checked : 'n' in t.dataset ? (t.value === '' ? '' : +t.value) : t.value);
+    if (k === 'cls') { c.cls2 = ''; const cl = ENT.get(c.cls); for (const [n, s] of Object.entries(c.sk)) if (s === 'к' && !(cl && cl.skills.includes(n))) delete c.sk[n]; }
+    if (k === 'rank') c.rank = Math.min(10, Math.max(1, +c.rank || 1));
+    if (k === 'hum') c.hum = Math.min(100, Math.max(0, +c.hum || 0));
+    if (k.startsWith('sk.') && !t.value) delete c.sk[k.slice(3)];
+    saveCH(); return shLater();
+  }
+  if (t.dataset.a) {
+    const d = addState(), k = t.dataset.a;
+    d[k] = t.type === 'checkbox' ? t.checked : t.value;
+    if (k === 'f') { d.v = ENT.get(d.f)?.vars ? '0' : ''; if (d.f) fillFromFrag(d); }
+    if (k === 'v') fillFromFrag(d);
+    if (k === 'res' && d.res === 'ідеально') d.hum = 0;
+    saveS(); return shLater();
+  }
+});
+view.addEventListener('click', ev => {
+  if (mode !== 'sheet') return;
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act, v = b.dataset.v, c = curCh();
+  const done = () => { saveCH(); shDraw(); };
+  if (a === 'new') { const n = CH0(); CH.list.push(n); CH.cur = n.id; SHOPEN.add('guide'); done(); $('#sh-who input[data-s="name"]')?.focus(); return; }
+  if (a === 'import') {
+    try {
+      const j = JSON.parse($('#shjson').value);
+      const arr = Array.isArray(j) ? j : j.list ? j.list : [j];
+      for (const o of arr) { if (!o || typeof o !== 'object') continue; const n = Object.assign(CH0(), o, { id: newId() }); CH.list.push(n); CH.cur = n.id; }
+      toast(`Додано персонажів: ${arr.length}.`); done();
+    } catch (e) { toast('Не вдалося прочитати текст. Скопіюйте його повністю, з дужками { }.'); }
+    return;
+  }
+  if (!c) return;
+  if (a === 'copy') { const n = Object.assign(JSON.parse(JSON.stringify(c)), { id: newId(), name: (c.name || 'Без імені') + ' (копія)' }); CH.list.push(n); CH.cur = n.id; return done(); }
+  if (a === 'del') { if (!confirm(`Видалити лист «${c.name || 'Без імені'}»? Відновити його не вийде.`)) return; CH.list = CH.list.filter(x => x.id !== c.id); CH.cur = CH.list[0]?.id || null; return done(); }
+  if (a === 'print') { SHOPEN.delete('io'); shDraw(); return setTimeout(() => print(), 50); }
+  if (a === 'copyjson') { const t = $('#shjson'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('Скопійовано.'), () => { document.execCommand('copy'); toast('Скопійовано.'); }); return; }
+  if (a === 'goto') { const el = document.getElementById(v); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('input, select, textarea', el)?.focus({ preventScroll: true }); } return; }
+  if (a === 'rank') { c.rank = Math.min(10, Math.max(1, (+c.rank || 1) + +v)); if (+v > 0) toast(`Ранг ${c.rank}. Подивіться «Що далі»: там нова риса класу.`); return done(); }
+  if (a === 'hum') { c.hum = Math.min(100, Math.max(0, (+c.hum || 0) + +v)); return done(); }
+  if (a === 'short') { const x = chCalc(c); const en = c.en === '' ? x.enMax : +c.en; c.en = Math.min(x.enMax, en + Math.ceil(x.enMax / 2)); toast('Короткий відпочинок: повернулася половина енергії. Кістки здоров\'я кидайте окремо й зменшуйте їх лічильник.'); return done(); }
+  if (a === 'long') { const x = chCalc(c); c.hp = x.hpMax; c.en = x.enMax; c.hd = x.r; toast('Довгий відпочинок: здоров\'я, енергія й кістки здоров\'я повні.'); return done(); }
+  if (a === 'rollhum') { const d = addState(), x = chCalc(c), hr = humRule(c, x, d); const r0 = roll(hr.dice); let n = r0.t; if (hr.half) n = Math.floor(n / 2); if (hr.aff) n = Math.max(0, n - 2); d.hum = n; saveS(); showRoll({ e: `${hr.dice} людяність`, t: n, d: `${r0.d}${hr.half ? ' ÷ 2' : ''}${hr.aff ? ' − 2' : ''}` }); return shDraw(); }
+  if (a === 'addmod') {
+    const d = addState();
+    if (!d.name && !d.f) return toast('Оберіть фрагмент або впишіть назву модифікації.');
+    const m = { f: d.f, name: d.name, cat: d.cat, rar: d.rar, type: d.type, eff: d.eff, st: d.st, sn: +d.sn || 0, def: +d.def || 0, hp: +d.hp || 0, hum: d.hum === '' ? '' : +d.hum, term: d.term, res: d.res, racial: !!d.racial, ether: !!d.ether, v: d.v };
+    let msg = '';
+    if (d.edit >= 0 && c.mods[d.edit]) { c.mods[d.edit] = m; msg = 'Модифікацію змінено.'; }
+    else {
+      c.mods.push(m);
+      if (d.bag >= 0 && c.bag[d.bag] && c.bag[d.bag].f === d.f) c.bag.splice(d.bag, 1);
+      if (d.apply && +m.hum) {
+        const was = +c.hum; let nh = was - m.hum;
+        if (d.floor && nh < 50) { nh = Math.min(was, 50); if (was > 50) msg = ' Термінал: «Досягнуто нижньої межі» — людяність зупинилась на 50.'; else msg = ' Увага: звичайний термінал при людяності 50 і нижче вже не вбудовує — потрібна еволюція або іонітський термінал.'; }
+        c.hum = nh; msg = `Додано. Людяність ${was} → ${nh}.` + msg;
+      } else msg = 'Модифікацію додано.';
+    }
+    S.shAdd = null; SHOPEN.delete('add'); saveS(); toast(msg, 7000); return done();
+  }
+  if (a === 'clradd') { S.shAdd = null; saveS(); return shDraw(); }
+  if (a === 'editmod') { const m = c.mods[+v]; S.shAdd = Object.assign({}, ADD0, m, { edit: +v, apply: false, floor: true, v: m.v ?? '' }); SHOPEN.add('add'); saveS(); shDraw(); $('#sh-mods .sh-add')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (a === 'delmod') { const m = c.mods[+v]; if (!confirm(`Прибрати модифікацію «${m.name || 'без назви'}» з листа? Людяність це не поверне.`)) return; c.mods.splice(+v, 1); return done(); }
+  if (a === 'evo') {
+    const id = $('#shevo')?.value, r = ENT.get(id);
+    if (!r) return;
+    const base = parseInt(r.base) || 70;
+    if (!confirm(`Записати еволюцію в «${r.name}»? Людяність стане ${base}%, усі ${c.mods.filter(m => !m.racial && !m.ether).length} модифікацій стануть расовими, КЗ +1. Клас лишається, поки ви його не зміните.`)) return;
+    c.race = id; c.hum = base; c.kz = (+c.kz || 0) + 1; c.hpick = [];
+    for (const m of c.mods) if (!m.ether) m.racial = true;
+    toast(`Еволюція: тепер ${r.name}. Система пропонує класи під нову расу — якщо змінюєте клас, оберіть його вгорі.`, 8000); return done();
+  }
+  if (a === 'evofail') { const r0 = roll('1d10'); const was = +c.hum; c.hum = Math.max(0, was - r0.t); showRoll({ e: '1d10 невдала еволюція', t: r0.t, d: r0.d }); toast(`Еволюція не вдалася: людяність ${was} → ${c.hum}.${c.hum < 50 ? ' Тепер це бедствие.' : ''}`, 8000); return done(); }
+  if (a === 'bagadd') { const f = $('#shbagf')?.value; if (!f) return; c.bag.push({ f }); return done(); }
+  if (a === 'bagdel') { c.bag.splice(+v, 1); return done(); }
+  if (a === 'bagemb') { const f = c.bag[+v].f; S.shAdd = Object.assign({}, ADD0, { f, v: ENT.get(f)?.vars ? '0' : '', bag: +v }); fillFromFrag(S.shAdd); SHOPEN.add('add'); saveS(); shDraw(); $('#sh-mods .sh-add')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (a === 'bagcalc') { const f = c.bag[+v].f; S.emb = Object.assign({}, EMB0, S.emb || {}, { f, rar: '', ch: c.id, c: c.cls2 || c.cls || '', r: c.race }); saveS(); location.hash = '#embed'; return; }
+  if (a === 'killadd') { const n = ($('#shkill')?.value || '').trim(); if (!n) return; if (c.kills.some(k => k.n.toLowerCase() === n.toLowerCase())) return toast('Цей вид уже є в списку.'); const m = W.ents.find(e => (e.kind === 'monster' || e.kind === 'creature') && e.name === n); const fly = /літун/i.test(n) || !!(m && /літун/i.test(`${m.fragCat || ''} ${m.cat || ''} ${m.frag || ''}`)); c.kills.push({ n, fly }); shFocus = 'id|shkill'; return done(); }
+  if (a === 'killfly') { c.kills[+v].fly = !c.kills[+v].fly; return done(); }
+  if (a === 'killdel') { c.kills.splice(+v, 1); return done(); }
+});
+function sheet() {
+  page('<div class="wrap sh" id="sh"></div>', 'Лист персонажа', 'Створіть персонажа й ведіть його: числа рахуються самі, кожне пояснене, а «Що далі» показує наступне покращення.', 'pl', 'sheet');
+  shFocus = null;
+  shDraw();
 }
 
 // ---------- маршрутизація ----------
@@ -1189,6 +1803,7 @@ function route() {
   if (h === 'books') return books();
   if (h === 'help') return help();
   if (h === 'embed') return embed();
+  if (h === 'sheet') return sheet();
   if (h.startsWith('embed:')) {
     const e = ENT.get(h.slice(6)); embState();
     if (e?.kind === 'fragment') { S.emb.f = e.id; S.emb.rar = ''; } else if (e?.kind === 'terminal') S.emb.t = e.id; else if (e?.kind === 'class') S.emb.c = e.id; else if (e?.kind === 'race') S.emb.r = e.id;
