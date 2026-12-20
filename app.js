@@ -1118,7 +1118,7 @@ function embSel(id, label, opts, val, extra = '') {
 const opt = (v, t, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
 function embForm() {
   const st = embState();
-  const chapOf = id => { let x = SEC.get(id); while (x && x.level > 2 && x.parent && SEC.has(x.parent)) x = SEC.get(x.parent); return x && x.level === 2 ? x : null; };
+  const chapOf = id => { let x = SEC.get(id); if (!x) return null; const deep = x.level >= 4; let l3 = null; while (x && x.level > 2 && x.parent && SEC.has(x.parent)) { if (x.level === 3) l3 = x; x = SEC.get(x.parent); } if (!x || x.level !== 2) return null; return deep && l3 ? { id: l3.id, title: x.title.replace(/\s*\[гра\]/, '') + ' · ' + l3.title } : x; };
   const byDoc = kind => { const g = new Map(); for (const e of of([kind]).filter(visible)) { const c = chapOf(e.sec); const k = c ? c.id : e.doc; if (!g.has(k)) g.set(k, { label: c ? c.title.replace(/\s*\[гра\]/, '') : DOC.get(e.doc).short, xs: [] }); g.get(k).xs.push(e); } return [...g.values()].map(({ label, xs }) => `<optgroup label="${esc(label)}">${xs.sort((a, b) => a.name.localeCompare(b.name, 'uk')).map(e => opt(e.id, kind === 'fragment' ? `${e.name} — ${e.cat || ''}, ${e.rarity || ''}` : e.name, st[kind === 'fragment' ? 'f' : 't'])).join('')}</optgroup>`).join(''); };
   const cls = [1, 2].map(t => `<optgroup label="Тир ${t === 1 ? 'I' : 'II'}">${of(['class']).filter(c => c.tierN === t).map(c => opt(c.id, t === 2 ? `${c.name} (${c.base})` : c.name, st.c)).join('')}</optgroup>`).join('');
   const races = of(['race']).map(r => opt(r.id, r.name, st.r)).join('');
